@@ -1,6 +1,4 @@
-import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -10,6 +8,7 @@ import {
   type PipelineEvalRun,
 } from '../src/rag/evaluation/pipeline-eval.js';
 import { loadLegalEvalDataset } from '../src/rag/evaluation/legal-eval-dataset.js';
+import { assertTraceable, gitState, sha256File } from '../src/rag/evaluation/report-provenance.js';
 import {
   DeterministicExtractComposer,
   LegalRagService,
@@ -100,6 +99,9 @@ const retrievedAt = SECTIONS_RETRIEVED_AT;
 const corpusMode = values['corpus-mode'];
 if (!['sections', 'index'].includes(corpusMode)) throw new Error('Unknown corpus mode');
 const indexPath = resolve(process.cwd(), values.index);
+// Checked before anything runs: a report in docs/results must come from committed code.
+const git = gitState();
+assertTraceable(values.out, git);
 
 const dataset = await loadLegalEvalDataset(datasetPath);
 const graph = await ProvisionGraph.fromFile(corpusPath);
@@ -173,8 +175,8 @@ const report = {
     composer.mode === 'deterministic_extract'
       ? `local end-to-end LegalRagService run over ${corpusMode === 'index' ? 'the SQLite corpus index' : 'parsed Companies Act sections'} with the deterministic extract composer (no language model); measures retrieval, citation, verification and abstention behaviour, not generated-answer quality; not Azure Search; not lawyer-reviewed`
       : `local end-to-end LegalRagService run with the Azure OpenAI composer (${process.env.AZURE_OPENAI_GENERATION_DEPLOYMENT ?? 'unknown deployment'}) over ${corpusMode === 'index' ? 'the SQLite corpus index' : 'parsed Companies Act sections'} (local retrieval, not Azure Search); not lawyer-reviewed`,
-  codeRevision: gitRevision(),
-  workingTreeDirty: gitDirty(),
+  codeRevision: git.revision,
+  workingTreeDirty: git.dirty,
   composer: composer.mode,
   verification: values.verification,
   resultLimit,
@@ -190,7 +192,12 @@ const report = {
   },
   corpus:
     corpusMode === 'index'
-      ? { mode: 'index', path: relativePath(indexPath), builtAt: builtAt() }
+      ? {
+          mode: 'index',
+          path: relativePath(indexPath),
+          builtAt: builtAt(),
+          sha256: await sha256File(indexPath),
+        }
       : { mode: 'sections', path: relativePath(corpusPath), sha256: await sha256File(corpusPath) },
   history: { path: relativePath(historyPath), sha256: await sha256File(historyPath) },
   modelUsage: composer.mode === 'azure_openai' ? usageByRun : null,
@@ -325,36 +332,6 @@ function positiveInteger(value: string, name: string): number {
   if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > 100)
     throw new Error(`--${name} must be an integer from 1 to 100`);
   return parsed;
-}
-
-async function sha256File(path: string): Promise<string> {
-  return createHash('sha256')
-    .update(await readFile(path))
-    .digest('hex');
-}
-
-function gitRevision(): string | null {
-  try {
-    return execFileSync('git', ['rev-parse', 'HEAD'], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-  } catch {
-    return null;
-  }
-}
-
-function gitDirty(): boolean | null {
-  try {
-    return (
-      execFileSync('git', ['status', '--porcelain'], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim().length > 0
-    );
-  } catch {
-    return null;
-  }
 }
 
 function builtAt(): string {
