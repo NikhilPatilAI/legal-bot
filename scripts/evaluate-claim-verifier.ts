@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 
 import { z } from 'zod';
 
+import { assertTraceable, gitState } from '../src/rag/evaluation/report-provenance.js';
 import type { LegalChunk } from '../src/rag/ingestion/legal-section-chunker.js';
 import type { RagEvidence } from '../src/rag/rag-service.js';
 import { ProvisionGraph } from '../src/rag/retrieval/provision-graph.js';
@@ -53,6 +54,10 @@ const { values } = parseArgs({
     out: { type: 'string' },
   },
 });
+
+// Checked before anything runs: a report in docs/results must come from committed code.
+const git = gitState();
+assertTraceable(values.out, git);
 
 const unseenSchema = z.object({
   schemaVersion: z.literal('legal-bot-unseen-sections-v1'),
@@ -281,6 +286,8 @@ const summary = Object.fromEntries(
 );
 const report = {
   generatedAt: new Date().toISOString(),
+  codeRevision: git.revision,
+  workingTreeDirty: git.dirty,
   evidenceClass:
     'deterministic claim verifier on perturbed and paraphrased sentences from the indexed Companies Act, 2013 reproduction; labels follow from construction (perturbation) or AI-written paraphrase review, not legal review',
   corpusSha256: createHash('sha256')
