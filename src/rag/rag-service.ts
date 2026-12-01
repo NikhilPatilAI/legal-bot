@@ -1,3 +1,5 @@
+import { performance } from 'node:perf_hooks';
+
 import { AppError } from '../errors.js';
 import {
   describeInterval,
@@ -159,6 +161,16 @@ export class LegalRagService implements LegalRagClient {
       rejectDeadline(new AppError(504, 'rag_timeout', 'The legal answer request timed out.'));
     controller.signal.addEventListener('abort', rejectCancelled, { once: true });
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    // The timer alone cannot enforce the deadline: SQLite search and claim
+    // verification are synchronous, and no timer fires while they run. Each
+    // blocking stage is followed by a wall-clock check, so an overrun is always
+    // reported as a timeout and never followed by a billable model call.
+    const started = performance.now();
+    const checkDeadline = () => {
+      if (performance.now() - started <= this.timeoutMs) return;
+      controller.abort();
+      throw new AppError(504, 'rag_timeout', 'The legal answer request timed out.');
+    };
     try {
       if (controller.signal.aborted)
         throw new AppError(504, 'rag_timeout', 'The legal answer request timed out.');
@@ -166,12 +178,16 @@ export class LegalRagService implements LegalRagClient {
         throw new AppError(429, 'rag_busy', 'The legal answer service is busy. Try again later.');
       this.activeQueries += 1;
       return await Promise.race([
-        this.queryWithinDeadline(input, requestId, controller.signal, reportProgress).finally(
-          () => {
-            // Retain the permit if an upstream ignores cancellation and keeps working.
-            this.activeQueries -= 1;
-          },
-        ),
+        this.queryWithinDeadline(
+          input,
+          requestId,
+          controller.signal,
+          checkDeadline,
+          reportProgress,
+        ).finally(() => {
+          // Retain the permit if an upstream ignores cancellation and keeps working.
+          this.activeQueries -= 1;
+        }),
         deadline,
       ]);
     } finally {
@@ -185,6 +201,7 @@ export class LegalRagService implements LegalRagClient {
     input: RagQueryInput,
     requestId: string,
     signal: AbortSignal,
+    checkDeadline: () => void,
     reportProgress?: RagProgressReporter,
   ): Promise<RagQueryResult> {
     signal.throwIfAborted();
@@ -257,6 +274,7 @@ export class LegalRagService implements LegalRagClient {
         'The legal corpus search is temporarily unavailable.',
       );
     }
+    checkDeadline();
     if (evidence.length === 0)
       return this.abstention(
         requestId,
@@ -363,6 +381,7 @@ export class LegalRagService implements LegalRagClient {
     if (this.verifier) {
       signal.throwIfAborted();
       const verification = await this.verifier.verify(answer, selected, signal);
+      checkDeadline();
       const failsVerification =
         verification.claimCount > 0 &&
         (verification.contradictedClaimCount > 0 ||

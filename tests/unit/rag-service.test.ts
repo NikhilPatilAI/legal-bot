@@ -260,6 +260,51 @@ describe('LegalRagService', () => {
     expect(compose).not.toHaveBeenCalled();
   });
 
+  it('reports a timeout when a blocking search outlasts the deadline', async () => {
+    // node:sqlite is synchronous: while it runs, the deadline timer cannot fire.
+    const retriever = new StubRetriever();
+    vi.spyOn(retriever, 'search').mockImplementation(async () => {
+      const until = performance.now() + 80;
+      while (performance.now() < until);
+      return [];
+    });
+    const compose = vi.fn(async () => 'unused');
+    await expect(
+      new LegalRagService(retriever, { mode: 'azure_openai', compose }, 20).query(
+        {
+          question: 'Explain Section 188',
+          legalCategory: 'corporate',
+          jurisdiction: 'India',
+          resultLimit: 5,
+        },
+        'request-blocking',
+      ),
+    ).rejects.toMatchObject({ statusCode: 504, code: 'rag_timeout' });
+  });
+
+  it('does not start a billable generation after a blocking search outlasts the deadline', async () => {
+    const retriever = new StubRetriever();
+    const found = [evidence('188')];
+    vi.spyOn(retriever, 'search').mockImplementation(async () => {
+      const until = performance.now() + 80;
+      while (performance.now() < until);
+      return found;
+    });
+    const compose = vi.fn(async () => 'unused');
+    await new LegalRagService(retriever, { mode: 'azure_openai', compose }, 20)
+      .query(
+        {
+          question: 'Explain Section 188',
+          legalCategory: 'corporate',
+          jurisdiction: 'India',
+          resultLimit: 5,
+        },
+        'request-blocking',
+      )
+      .catch(() => {});
+    expect(compose).not.toHaveBeenCalled();
+  });
+
   it('cancels generation when the shared request deadline expires', async () => {
     let observed: AbortSignal | undefined;
     const compose = vi.fn(
