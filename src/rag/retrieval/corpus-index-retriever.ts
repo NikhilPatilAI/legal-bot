@@ -11,6 +11,7 @@ import {
   type RagRetriever,
 } from '../rag-service.js';
 import { buildFtsQuery } from './fts-query.js';
+import { FtsSearch, type IndexRow } from './fts-search.js';
 import { inferLegalCategory } from './legal-category.js';
 
 // Retrieval over the SQLite FTS5 index built by `pnpm ingest` from PDFs.
@@ -29,25 +30,11 @@ import { inferLegalCategory } from './legal-category.js';
 // Citations carry the document title, page and recorded source URL. Only
 // extracted text is served; original PDFs are never opened.
 
-interface Row {
-  chunk_id: string;
-  document_id: string;
-  title: string;
-  authority: string;
-  page_start: number;
-  page_end: number;
-  text: string;
-  effective_date: string | null;
-  final_pdf_url: string | null;
-  official_landing_url: string | null;
-  source_sha256: string;
-  score: number;
-}
+type Row = IndexRow;
 
 export class CorpusIndexRetriever implements RagRetriever {
   private readonly database: DatabaseSync;
-  private readonly statement: ReturnType<DatabaseSync['prepare']>;
-  private readonly scopedStatement: ReturnType<DatabaseSync['prepare']>;
+  private readonly fts: FtsSearch;
   private readonly definitionStatement: ReturnType<DatabaseSync['prepare']>;
   private readonly documents = new Map<string, DocumentVersion>();
   private cachedStatus: RagCorpusStatus | null = null;
@@ -62,30 +49,7 @@ export class CorpusIndexRetriever implements RagRetriever {
     if (!existsSync(this.databasePath))
       throw new Error(`Corpus index not found at ${this.databasePath}; run pnpm ingest`);
     this.database = new DatabaseSync(this.databasePath, { readOnly: true });
-    // BM25 over title (weight 6) and text (weight 1); metadata-only and very
-    // short chunks are pushed down.
-    this.statement = this.database.prepare(`
-      SELECT c.chunk_id, c.document_id, c.title, c.authority, c.page_start, c.page_end, c.text,
-             c.effective_date, c.final_pdf_url, c.official_landing_url, c.source_sha256,
-             bm25(corpus_chunks_fts, 0, 6, 1, 0.5, 0.5, 0.5)
-               + CASE WHEN c.content_kind = 'metadata_only' THEN 20 WHEN length(c.text) < 120 THEN 20 WHEN length(c.text) < 300 THEN 8 ELSE 0 END AS score
-      FROM corpus_chunks_fts
-      JOIN corpus_chunks c ON c.chunk_id = corpus_chunks_fts.chunk_id
-      WHERE corpus_chunks_fts MATCH ? AND (? IS NULL OR c.legal_category = ?)
-      ORDER BY score
-      LIMIT ?
-    `);
-    this.scopedStatement = this.database.prepare(`
-      SELECT c.chunk_id, c.document_id, c.title, c.authority, c.page_start, c.page_end, c.text,
-             c.effective_date, c.final_pdf_url, c.official_landing_url, c.source_sha256,
-             bm25(corpus_chunks_fts, 0, 6, 1, 0.5, 0.5, 0.5)
-               + CASE WHEN c.content_kind = 'metadata_only' THEN 20 WHEN length(c.text) < 120 THEN 20 WHEN length(c.text) < 300 THEN 8 ELSE 0 END AS score
-      FROM corpus_chunks_fts
-      JOIN corpus_chunks c ON c.chunk_id = corpus_chunks_fts.chunk_id
-      WHERE corpus_chunks_fts MATCH ? AND c.document_id IN (SELECT value FROM json_each(?))
-      ORDER BY score
-      LIMIT ?
-    `);
+    this.fts = new FtsSearch(this.database);
     this.definitionStatement = this.database.prepare(`
       SELECT c.chunk_id, c.document_id, c.title, c.authority, c.page_start, c.page_end, c.text,
              c.effective_date, c.final_pdf_url, c.official_landing_url, c.source_sha256, 0 AS score
@@ -153,6 +117,7 @@ export class CorpusIndexRetriever implements RagRetriever {
         highWaterMark: 4 * 1024 * 1024,
       }))
         void chunk;
+      this.fts.rowsByDocument();
     } catch {
       // Warm-up is best effort.
     }
@@ -210,22 +175,17 @@ export class CorpusIndexRetriever implements RagRetriever {
         if (pattern.test(row.text.normalize('NFKC'))) add(row);
     }
     if (named.length > 0)
-      for (const operator of ['AND', 'OR'] as const)
-        for (const row of this.scopedStatement.all(
-          buildFtsQuery(input.question, operator),
-          JSON.stringify(named),
-          pool,
-        ) as unknown as Row[])
+      for (const operator of ['AND', 'OR'] as const) {
+        for (const row of this.fts.scoped(buildFtsQuery(input.question, operator), named, pool))
           add(row);
+        await letOthersRun(signal);
+      }
     const routed = candidates.length;
-    for (const operator of ['AND', 'OR'] as const)
-      for (const row of this.statement.all(
-        buildFtsQuery(input.question, operator),
-        category,
-        category,
-        pool,
-      ) as unknown as Row[])
+    for (const operator of ['AND', 'OR'] as const) {
+      for (const row of this.fts.general(buildFtsQuery(input.question, operator), category, pool))
         add(row);
+      await letOthersRun(signal);
+    }
 
     // Version preference: when several dated versions of one instrument are
     // candidates (for example CGST Act consolidations of 2020, 2021 and
@@ -317,6 +277,13 @@ export class CorpusIndexRetriever implements RagRetriever {
   close(): void {
     this.database.close();
   }
+}
+
+// SQLite calls block the process. Between them, pending timers, aborts and other
+// requests get a turn, so one search cannot hold everything for its full length.
+async function letOthersRun(signal?: AbortSignal): Promise<void> {
+  await new Promise<void>((resume) => setImmediate(resume));
+  signal?.throwIfAborted();
 }
 
 const HEADING_STOP_WORDS = new Set([

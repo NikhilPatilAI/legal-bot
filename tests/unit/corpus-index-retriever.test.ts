@@ -102,6 +102,14 @@ describe('CorpusIndexRetriever', () => {
     retriever.close();
   });
 
+  it('lets other work run between search steps, so a deadline can stop it', async () => {
+    const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
+    const controller = new AbortController();
+    setImmediate(() => controller.abort());
+    await expect(retriever.search(gstQuestion, controller.signal)).rejects.toThrow(/abort/iu);
+    retriever.close();
+  });
+
   it('drops Hindi-dominant and near-empty chunks for an English question', async () => {
     const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
     const titles = (await retriever.search(gstQuestion)).map((item) => item.title);
