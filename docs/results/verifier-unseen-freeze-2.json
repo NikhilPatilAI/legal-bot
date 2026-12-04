@@ -1,0 +1,14 @@
+{
+  "frozenAt": "2026-12-04",
+  "note": "Swap kinds added to the unseen-laws verifier benchmark (LLP Act, Trade Marks Act, FEMA, CGST Act) and frozen by hash before the verifier was run on them. Any rule for them is tuned on the Companies Act partitions only; the unseen items are scored once afterwards.",
+  "command": "pnpm eval:verifier -- --freeze-only",
+  "unseenSwapItemsSha256": "6a5f57541708bfbda78c6bfb9cde6d82c8f1d1e1bfdf6d2feffc05dda5f9294b",
+  "unseenSwapItems": {
+    "entity_swap": 19,
+    "actor_swap": 49,
+    "condition_swap": 24,
+    "scope_swap": 29
+  },
+  "unseenItemsSha256": "1a36a66f77644347869962e87d94c39193f50fe4d9ee216fa5ae6aa027bf1d7b",
+  "unseenItemsUnchanged": "The original unseen items still hash to the value in verifier-unseen-freeze.json."
+}
