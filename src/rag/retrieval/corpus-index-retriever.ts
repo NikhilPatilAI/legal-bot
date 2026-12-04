@@ -12,13 +12,21 @@ import {
 } from '../rag-service.js';
 import { buildFtsQuery } from './fts-query.js';
 import { FtsSearch, type IndexRow } from './fts-search.js';
-import { inferLegalCategory } from './legal-category.js';
+import { inferLegalCategories, inferLegalCategory } from './legal-category.js';
 import { instrumentFamilies } from './version-family.js';
 
 export interface RetrieverOptions {
   // How versions are grouped for the newest-version filter: by the title rule
   // ('title', the default) or as the scorer groups instruments ('instrument').
   versionFamilies?: 'title' | 'instrument';
+  // Router A0: a question naming an instrument the index holds passes the
+  // legal-area guard (default true; false is the router of main a9eed3a).
+  namedScope?: boolean;
+  // Router A: search every legal area the question matches, not only the first.
+  multiArea?: boolean;
+  // Router B: with no area and no named instrument, search the whole index
+  // when its best BM25 score is at most maxTopScore (negative; lower is better).
+  fallback?: { maxTopScore: number };
 }
 
 // Retrieval over the SQLite FTS5 index built by `pnpm ingest` from PDFs.
@@ -47,12 +55,18 @@ export class CorpusIndexRetriever implements RagRetriever {
   private cachedStatus: RagCorpusStatus | null = null;
 
   private readonly databasePath: string;
+  private readonly namedScope: boolean;
+  private readonly multiArea: boolean;
+  private readonly fallback: { maxTopScore: number } | null;
 
   constructor(
     databasePath: string,
     private readonly indexedAt: string,
     options: RetrieverOptions = {},
   ) {
+    this.namedScope = options.namedScope ?? true;
+    this.multiArea = options.multiArea ?? false;
+    this.fallback = options.fallback ?? null;
     this.databasePath = resolve(databasePath);
     if (!existsSync(this.databasePath))
       throw new Error(`Corpus index not found at ${this.databasePath}; run pnpm ingest`);
@@ -145,7 +159,11 @@ export class CorpusIndexRetriever implements RagRetriever {
 
   async search(input: RagQueryInput, signal?: AbortSignal): Promise<RagEvidence[]> {
     signal?.throwIfAborted();
-    const inferred = inferLegalCategory(input.question);
+    // Router A searches every legal area the question matches; otherwise only
+    // the first match in the keyword list is used.
+    const areas = this.multiArea
+      ? inferLegalCategories(input.question)
+      : [inferLegalCategory(input.question)].filter((area) => area !== undefined);
     // Named-instrument routing: when the question names an Act, Rules,
     // Regulations or Code that exists in the corpus as its own document, that
     // instrument's pages are searched first and may fill up to half the
@@ -157,16 +175,17 @@ export class CorpusIndexRetriever implements RagRetriever {
     // related documents. Naming an instrument the index holds is enough to pass:
     // its title places the question in that instrument's legal area.
     const inScope =
-      named.length > 0
+      named.length > 0 || !this.namedScope
         ? named
         : this.namedInstrumentDocuments(instrumentNames(input.question, { parentheses: true }));
-    if (input.legalCategory === 'all' && inferred === undefined && inScope.length === 0) return [];
-    const category =
-      input.legalCategory === 'all'
-        ? (inferred ?? this.categoryOf(inScope[0]!))
-        : input.legalCategory === 'corporate'
-          ? 'companies'
-          : input.legalCategory;
+    let categories: string[] | null;
+    if (input.legalCategory !== 'all')
+      categories = [input.legalCategory === 'corporate' ? 'companies' : input.legalCategory];
+    else if (areas.length > 0) categories = areas;
+    else if (inScope.length > 0)
+      categories = [this.categoryOf(inScope[0]!)].filter((area) => area !== null);
+    else if (this.fallback && this.strongWholeIndexMatch(input.question)) categories = null;
+    else return [];
     const limit = input.resultLimit;
     // Over-fetch so unusable chunks (Hindi-dominant text for an English
     // question, legacy-font garbling, near-empty pages) and superseded
@@ -206,7 +225,7 @@ export class CorpusIndexRetriever implements RagRetriever {
       }
     const routed = candidates.length;
     for (const operator of ['AND', 'OR'] as const) {
-      for (const row of this.fts.general(buildFtsQuery(input.question, operator), category, pool))
+      for (const row of this.fts.general(buildFtsQuery(input.question, operator), categories, pool))
         add(row);
       await letOthersRun(signal);
     }
@@ -299,6 +318,13 @@ export class CorpusIndexRetriever implements RagRetriever {
       )
         matches.push({ documentId, date: version.date ?? 0 });
     return matches.sort((left, right) => right.date - left.date).map((item) => item.documentId);
+  }
+
+  // Router B's gate: the best BM25 match in the whole index must be at least
+  // this strong (scores are negative; lower is better).
+  private strongWholeIndexMatch(question: string): boolean {
+    const top = this.fts.general(buildFtsQuery(question, 'OR'), null, 1)[0];
+    return top !== undefined && top.score <= this.fallback!.maxTopScore;
   }
 
   private categoryOf(documentId: string): string | null {

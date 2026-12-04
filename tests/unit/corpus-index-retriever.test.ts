@@ -186,6 +186,63 @@ describe('CorpusIndexRetriever', () => {
     byInstrument.close();
   });
 
+  it('declines a named instrument without an area keyword when named scope is off', async () => {
+    const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z', {
+      namedScope: false,
+    });
+    const results = await retriever.search({
+      ...gstQuestion,
+      question:
+        'Under the Fixture (Widget Licensing) Rules, 2020, how early must a widget licence be renewed?',
+    });
+    expect(results).toEqual([]);
+    retriever.close();
+  });
+
+  it('router A searches every legal area the question matches', async () => {
+    const both = {
+      ...gstQuestion,
+      question:
+        'Must a GST registered supplier display the certificate, and when is a widget licence renewed under company law?',
+    };
+    const titles = async (options: { multiArea: boolean }) => {
+      const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z', options);
+      const found = (await retriever.search(both)).map((item) => item.title);
+      retriever.close();
+      return found;
+    };
+    expect(await titles({ multiArea: false })).not.toContain(
+      'The Fixture (Widget Licensing) Rules, 2020',
+    );
+    expect(await titles({ multiArea: true })).toEqual(
+      expect.arrayContaining([
+        'Fixture GST circular',
+        'The Fixture (Widget Licensing) Rules, 2020',
+      ]),
+    );
+  });
+
+  it('router B searches the whole index when no area matches, only if retrieval is strong', async () => {
+    const noArea = {
+      ...gstQuestion,
+      question: 'How early before expiry must a widget licence be renewed, and on paying what fee?',
+    };
+    const search = async (maxTopScore: number) => {
+      const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z', {
+        fallback: { maxTopScore },
+      });
+      const found = await retriever.search(noArea);
+      retriever.close();
+      return found;
+    };
+    expect((await search(100))[0]?.title).toBe('The Fixture (Widget Licensing) Rules, 2020');
+    expect(await search(-1_000)).toEqual([]);
+    // Without router B the question is declined.
+    const plain = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
+    expect(await plain.search(noArea)).toEqual([]);
+    plain.close();
+  });
+
   it('still declines a question naming an instrument that is not in the index', async () => {
     const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
     const results = await retriever.search({

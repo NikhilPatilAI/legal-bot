@@ -87,6 +87,21 @@ describe('FtsSearch', () => {
         }
       });
 
+  it('searches several legal categories at once', () => {
+    const search = new FtsSearch(database, 1);
+    for (const match of QUERIES)
+      expect(
+        search.general(match, ['gst', 'sebi'], 9).map((row) => [row.chunk_id, row.score]),
+      ).toEqual(
+        reference(
+          match,
+          'c.legal_category IN (SELECT value FROM json_each(?))',
+          JSON.stringify(['gst', 'sebi']),
+          9,
+        ),
+      );
+  });
+
   it('restricts a scoped search to the named documents', () => {
     const search = new FtsSearch(database, 1);
     for (const match of QUERIES)

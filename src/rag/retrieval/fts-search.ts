@@ -65,15 +65,19 @@ export class FtsSearch {
       FROM json_each(?) j
       CROSS JOIN corpus_chunks_fts f ON f.rowid = j.value
       CROSS JOIN corpus_chunks c ON c.chunk_id = f.chunk_id
-      WHERE (? IS NULL OR c.legal_category = ?)
+      WHERE (? IS NULL OR c.legal_category IN (SELECT value FROM json_each(?)))
     `);
   }
 
-  /** Best rows of the whole index, or of one legal category. */
-  general(match: string, category: string | null, limit: number): IndexRow[] {
+  /** Best rows of the whole index, or of the given legal categories. */
+  general(match: string, category: string | readonly string[] | null, limit: number): IndexRow[] {
+    const categories =
+      category === null
+        ? null
+        : JSON.stringify(typeof category === 'string' ? [category] : category);
     for (let depth = this.initialDepth; ; depth *= DEPTH_GROWTH) {
       const matches = this.best.all(match, depth) as unknown as RankedMatch[];
-      const rows = this.rowsOf(matches, category, limit);
+      const rows = this.rowsOf(matches, categories, limit);
       // Every match was considered, or no unseen row can beat the last result.
       const complete = matches.length < depth;
       if (complete || (rows.length === limit && rows[limit - 1]!.score < matches.at(-1)!.raw))
@@ -116,12 +120,12 @@ export class FtsSearch {
 
   private rowsOf(
     matches: readonly RankedMatch[],
-    category: string | null,
+    categories: string | null,
     limit: number,
   ): IndexRow[] {
     const raw = new Map(matches.map((item) => [item.id, item.raw]));
     return (
-      this.lookup.all(JSON.stringify([...raw.keys()]), category, category) as unknown as Array<
+      this.lookup.all(JSON.stringify([...raw.keys()]), categories, categories) as unknown as Array<
         IndexRow & { id: number }
       >
     )
