@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { factPresent } from '../../src/rag/evaluation/pipeline-eval.js';
-import { inferLegalCategory } from '../../src/rag/retrieval/legal-category.js';
+import {
+  inferLegalCategories,
+  inferLegalCategory,
+} from '../../src/rag/retrieval/legal-category.js';
 import {
   definedTermAsked,
   documentVersion,
@@ -82,6 +85,13 @@ describe('question analysis', () => {
     expect(inferLegalCategory('Who is a taxable person under the CGST Act?')).toBe('gst');
     expect(inferLegalCategory('How is IGST charged on imports?')).toBe('gst');
     expect(inferLegalCategory('What documents do I need for a passport?')).toBeUndefined();
+  });
+
+  it('returns every matching legal area for router A, in a fixed order', () => {
+    expect(
+      inferLegalCategories('Is GST charged when a SEBI-registered mutual fund pays fees?'),
+    ).toEqual(['gst', 'sebi']);
+    expect(inferLegalCategories('What documents do I need for a passport?')).toEqual([]);
   });
 
   it('scores section headings and defined terms that match the question', () => {

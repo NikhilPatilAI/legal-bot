@@ -17,7 +17,10 @@ import {
 } from '../src/rag/rag-service.js';
 import { LegalSectionJsonRetriever } from '../src/rag/retrieval/legal-section-json-retriever.js';
 import { indexBuiltAt, SECTIONS_RETRIEVED_AT } from '../src/rag/factory.js';
-import { CorpusIndexRetriever } from '../src/rag/retrieval/corpus-index-retriever.js';
+import {
+  CorpusIndexRetriever,
+  type RetrieverOptions,
+} from '../src/rag/retrieval/corpus-index-retriever.js';
 import { HybridRetriever } from '../src/rag/retrieval/hybrid-retriever.js';
 import { ProvisionExpansionRetriever } from '../src/rag/retrieval/provision-expansion-retriever.js';
 import { ProvisionGraph } from '../src/rag/retrieval/provision-graph.js';
@@ -67,6 +70,12 @@ const { values } = parseArgs({
     'index-built-at': { type: 'string' },
     // Index mode: also run BM25 + embedding hybrid retrieval (label "index-hybrid").
     hybrid: { type: 'boolean', default: false },
+    // Index mode: comma-separated router configurations, each run in turn and
+    // labelled "index-<config>". Parts joined by "+": main (keyword router of
+    // a9eed3a), a0 (named instruments pass the guard), a (all matching areas),
+    // b (whole-index fallback), r1 (instrument families in the newest filter).
+    routers: { type: 'string' },
+    'fallback-max-top-score': { type: 'string', default: '-40' },
     out: { type: 'string' },
     // Comma-separated configuration labels to run (default: all).
     only: { type: 'string' },
@@ -113,15 +122,44 @@ const composer = withErrorLog(await createComposer(values.composer));
 
 // The index retriever is warmed first, as the server does at startup, so
 // latency reflects a running service rather than one cold read.
+const routerConfigs = values.routers?.split(',').map((item) => item.trim()) ?? [];
+const routerOptions = (config: string): RetrieverOptions => {
+  const parts = new Set(config.split('+'));
+  for (const part of parts)
+    if (!['main', 'a0', 'a', 'b', 'r1'].includes(part))
+      throw new Error(`Unknown router part "${part}"`);
+  return {
+    namedScope: !parts.has('main'),
+    multiArea: parts.has('a'),
+    ...(parts.has('b')
+      ? { fallback: { maxTopScore: Number(values['fallback-max-top-score']) } }
+      : {}),
+    versionFamilies: parts.has('r1') ? 'instrument' : 'title',
+  };
+};
 const indexRetriever =
-  corpusMode === 'index' ? new CorpusIndexRetriever(indexPath, builtAt()) : null;
+  corpusMode === 'index'
+    ? new CorpusIndexRetriever(
+        indexPath,
+        builtAt(),
+        routerConfigs[0] ? routerOptions(routerConfigs[0]) : {},
+      )
+    : null;
 const warmUpMs = (await indexRetriever?.warmUp()) ?? 0;
 const configurations: Array<{ label: string; retriever: RagRetriever }> =
   corpusMode === 'index'
-    ? [
-        { label: 'index', retriever: indexRetriever! },
-        ...(values.hybrid ? [{ label: 'index-hybrid', retriever: await hybridRetriever() }] : []),
-      ]
+    ? routerConfigs.length > 0
+      ? routerConfigs.map((config, index) => ({
+          label: `index-${config}`,
+          retriever:
+            index === 0
+              ? indexRetriever!
+              : new CorpusIndexRetriever(indexPath, builtAt(), routerOptions(config)),
+        }))
+      : [
+          { label: 'index', retriever: indexRetriever! },
+          ...(values.hybrid ? [{ label: 'index-hybrid', retriever: await hybridRetriever() }] : []),
+        ]
     : [
         {
           label: 'flat',
@@ -183,6 +221,7 @@ const report = {
   repeats,
   answerTimeoutMs: Number(values['answer-timeout-ms']),
   minimumConfidence: Number(values['min-confidence']),
+  routers: Object.fromEntries(routerConfigs.map((config) => [config, routerOptions(config)])),
   indexWarmUpMs: Math.round(warmUpMs),
   splits: splits ?? ['all'],
   dataset: {
