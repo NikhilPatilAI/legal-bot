@@ -55,6 +55,29 @@ describe('question analysis', () => {
     expect(definedTermAsked('How many designated partners must an LLP have?')).toBeNull();
   });
 
+  it('reads names with words in parentheses only when asked, as official titles write them', () => {
+    expect(
+      instrumentNames(
+        'Under the Companies (Share Capital and Debentures) Rules, 2014, what must a company file?',
+        { parentheses: true },
+      ),
+    ).toEqual(['companies share capital and debentures rules 2014']);
+    expect(
+      instrumentNames(
+        'What do the IBBI (Insolvency Resolution Process for Corporate Persons) Regulations require?',
+        { parentheses: true },
+      ),
+    ).toEqual(['ibbi insolvency resolution process for corporate persons regulations']);
+    // Ranking keeps the plain reading, which stops at the parenthesis.
+    expect(
+      instrumentNames('Under the Companies (Share Capital and Debentures) Rules, 2014, what?'),
+    ).toEqual([]);
+    // A title-cased phrase before the name is not part of it.
+    expect(instrumentNames('What does the Indian Partnership Act, 1932 say?')).toEqual([
+      'indian partnership act 1932',
+    ]);
+  });
+
   it('recognises CGST, IGST and SGST as GST questions and still rejects unrelated areas', () => {
     expect(inferLegalCategory('Who is a taxable person under the CGST Act?')).toBe('gst');
     expect(inferLegalCategory('How is IGST charged on imports?')).toBe('gst');
