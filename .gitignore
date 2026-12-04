@@ -11,3 +11,4 @@ data/index/
 *.sqlite-wal
 reports/
 PROGRESS.md
+data/models/
