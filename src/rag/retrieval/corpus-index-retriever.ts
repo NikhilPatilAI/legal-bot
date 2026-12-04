@@ -13,6 +13,13 @@ import {
 import { buildFtsQuery } from './fts-query.js';
 import { FtsSearch, type IndexRow } from './fts-search.js';
 import { inferLegalCategory } from './legal-category.js';
+import { instrumentFamilies } from './version-family.js';
+
+export interface RetrieverOptions {
+  // How versions are grouped for the newest-version filter: by the title rule
+  // ('title', the default) or as the scorer groups instruments ('instrument').
+  versionFamilies?: 'title' | 'instrument';
+}
 
 // Retrieval over the SQLite FTS5 index built by `pnpm ingest` from PDFs.
 //
@@ -44,6 +51,7 @@ export class CorpusIndexRetriever implements RagRetriever {
   constructor(
     databasePath: string,
     private readonly indexedAt: string,
+    options: RetrieverOptions = {},
   ) {
     this.databasePath = resolve(databasePath);
     if (!existsSync(this.databasePath))
@@ -59,10 +67,13 @@ export class CorpusIndexRetriever implements RagRetriever {
       ORDER BY c.page_start
       LIMIT 40
     `);
+    const titles = new Map<string, string>();
     for (const row of this.database
       .prepare('SELECT document_id, title, relative_file_path FROM corpus_documents')
-      .all() as Array<{ document_id: string; title: string; relative_file_path: string }>)
+      .all() as Array<{ document_id: string; title: string; relative_file_path: string }>) {
       this.documents.set(row.document_id, documentVersion(row.title, row.relative_file_path));
+      titles.set(row.document_id, row.title);
+    }
     // Titles taken from file names often omit the Act's year ("CGST-Act-
     // Updated-31082021"). Such a family joins the dated family of the same
     // name only when exactly one year exists, so for example the Income-tax
@@ -75,7 +86,15 @@ export class CorpusIndexRetriever implements RagRetriever {
     for (const version of this.documents.values()) {
       const only = years.get(version.family);
       if (only?.size === 1) version.family = `${version.family} ${[...only][0]!}`;
+      version.versionGroup = version.family;
     }
+    // Optionally, versions are grouped as the scorer groups them, so for
+    // example every consolidation of the CGST Rules counts as one instrument.
+    if (options.versionFamilies === 'instrument')
+      for (const [documentId, family] of instrumentFamilies(
+        [...this.documents.keys()].map((id) => ({ documentId: id, title: titles.get(id)! })),
+      ))
+        this.documents.get(documentId)!.versionGroup = family;
   }
 
   async status(): Promise<RagCorpusStatus> {
@@ -199,13 +218,17 @@ export class CorpusIndexRetriever implements RagRetriever {
     for (const row of candidates) {
       const version = this.documents.get(row.document_id);
       if (!version?.date) continue;
-      const best = newest.get(version.family);
+      const group = version.versionGroup ?? version.family;
+      const best = newest.get(group);
       if (!best || version.date > best.date)
-        newest.set(version.family, { date: version.date, documentId: row.document_id });
+        newest.set(group, { date: version.date, documentId: row.document_id });
     }
     const isCurrent = (row: Row) => {
       const version = this.documents.get(row.document_id);
-      return !version?.date || newest.get(version.family)?.documentId === row.document_id;
+      return (
+        !version?.date ||
+        newest.get(version.versionGroup ?? version.family)?.documentId === row.document_id
+      );
     };
     // Inside a named instrument every page repeats the instrument's own words,
     // so keyword ranking alone favours arbitrary pages. Pages whose section
@@ -354,6 +377,8 @@ interface DocumentVersion {
   family: string;
   // Version date as yyyymmdd when the title or file name states one.
   date: number | null;
+  // Group used by the newest-version filter (set by the retriever).
+  versionGroup?: string;
 }
 
 const MONTHS: Record<string, number> = {
