@@ -127,14 +127,24 @@ export class CorpusIndexRetriever implements RagRetriever {
   async search(input: RagQueryInput, signal?: AbortSignal): Promise<RagEvidence[]> {
     signal?.throwIfAborted();
     const inferred = inferLegalCategory(input.question);
+    // Named-instrument routing: when the question names an Act, Rules,
+    // Regulations or Code that exists in the corpus as its own document, that
+    // instrument's pages are searched first and may fill up to half the
+    // budget. Circulars whose titles merely mention the Act do not match.
+    const named = this.namedInstrumentDocuments(instrumentNames(input.question));
     // Out-of-area guard: with no category chosen, a question that matches none
     // of the corpus's legal areas (for example passports or labour law) gets
     // no evidence, so the service abstains instead of answering from loosely
-    // related documents.
-    if (input.legalCategory === 'all' && inferred === undefined) return [];
+    // related documents. Naming an instrument the index holds is enough to pass:
+    // its title places the question in that instrument's legal area.
+    const inScope =
+      named.length > 0
+        ? named
+        : this.namedInstrumentDocuments(instrumentNames(input.question, { parentheses: true }));
+    if (input.legalCategory === 'all' && inferred === undefined && inScope.length === 0) return [];
     const category =
       input.legalCategory === 'all'
-        ? (inferred ?? null)
+        ? (inferred ?? this.categoryOf(inScope[0]!))
         : input.legalCategory === 'corporate'
           ? 'companies'
           : input.legalCategory;
@@ -153,11 +163,6 @@ export class CorpusIndexRetriever implements RagRetriever {
       candidates.push(row);
     };
 
-    // Named-instrument routing: when the question names an Act, Rules,
-    // Regulations or Code that exists in the corpus as its own document, that
-    // instrument's pages are searched first and may fill up to half the
-    // budget. Circulars whose titles merely mention the Act do not match.
-    const named = this.namedInstrumentDocuments(input.question);
     // Definition questions ("Who is a taxable person under the CGST Act?")
     // need the page that defines the term, which keyword ranking misses when
     // every page of the Act uses the term. Pages of the named instrument that
@@ -255,10 +260,9 @@ export class CorpusIndexRetriever implements RagRetriever {
     });
   }
 
-  // Documents whose own title is the instrument the question names (after
-  // removing version dates), newest version first.
-  private namedInstrumentDocuments(question: string): string[] {
-    const names = instrumentNames(question);
+  // Documents whose own title is one of the named instruments (after removing
+  // version dates), newest version first.
+  private namedInstrumentDocuments(names: readonly string[]): string[] {
     if (names.length === 0) return [];
     const matches: Array<{ documentId: string; date: number }> = [];
     for (const [documentId, version] of this.documents)
@@ -272,6 +276,13 @@ export class CorpusIndexRetriever implements RagRetriever {
       )
         matches.push({ documentId, date: version.date ?? 0 });
     return matches.sort((left, right) => right.date - left.date).map((item) => item.documentId);
+  }
+
+  private categoryOf(documentId: string): string | null {
+    const row = this.database
+      .prepare('SELECT legal_category FROM corpus_chunks WHERE document_id = ? LIMIT 1')
+      .get(documentId) as { legal_category: string } | undefined;
+    return row?.legal_category ?? null;
   }
 
   close(): void {
@@ -450,10 +461,18 @@ const INSTRUMENT_ABBREVIATIONS: ReadonlyArray<readonly [RegExp, string]> = [
 
 // Instrument names a question mentions, such as "Limited Liability Partnership
 // Act, 2008" or "CGST Act", normalized like titles (with and without year).
-export function instrumentNames(question: string): string[] {
+export function instrumentNames(
+  question: string,
+  options: { parentheses?: boolean } = {},
+): string[] {
   const names = new Set<string>();
-  const pattern =
-    /((?:[A-Z][A-Za-z-]*\s+)(?:(?:[A-Z][A-Za-z-]*|of|and|for|the)\s+)*?(?:Act|Rules|Regulations|Code))(?:,?\s*((?:19|20)\d{2}))?/gu;
+  // With `parentheses`, names that put part of the title in parentheses, as
+  // official titles do ("Companies (Share Capital and Debentures) Rules, 2014"),
+  // are read too. That reading decides scope only: on dev-3, using it for
+  // ranking changed 5 answers and lost 2 correct ones (docs/EVALUATION.md).
+  const pattern = options.parentheses
+    ? /((?:[A-Z][A-Za-z-]*\s+)(?:(?:[A-Z][A-Za-z-]*|of|and|for|the|\([^()]{1,120}\))\s+)*?(?:Act|Rules|Regulations|Code))(?:,?\s*((?:19|20)\d{2}))?/gu
+    : /((?:[A-Z][A-Za-z-]*\s+)(?:(?:[A-Z][A-Za-z-]*|of|and|for|the)\s+)*?(?:Act|Rules|Regulations|Code))(?:,?\s*((?:19|20)\d{2}))?/gu;
   // Users write "NCLT Rules" or "LODR Regulations"; titles spell them out.
   // Both the question as written and with standard abbreviations expanded are
   // matched.

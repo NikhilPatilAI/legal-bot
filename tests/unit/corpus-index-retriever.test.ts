@@ -71,6 +71,12 @@ const databasePath = join(directory, 'fixture.sqlite');
     'जीएसटी पंजीकरण प्रमाणपत्र प्रत्येक व्यापार स्थल पर प्रदर्शित किया जाएगा और यह नियम सभी पंजीकृत आपूर्तिकर्ताओं पर लागू होता है GST registration',
   );
   insert('gst', 'Fixture GST short page', 'GST registration certificate page 4');
+  // A named instrument whose text uses no legal-area keyword.
+  insert(
+    'companies',
+    'The Fixture (Widget Licensing) Rules, 2020',
+    'Every widget licence shall be renewed not later than ninety days before it expires, on payment of the renewal fee stated in the schedule to these fixture rules.',
+  );
   db.close();
 }
 
@@ -129,6 +135,28 @@ describe('CorpusIndexRetriever', () => {
       'req_passport',
     );
     expect(answer.abstained).toBe(true);
+    retriever.close();
+  });
+
+  it('searches an instrument the question names, even when no legal-area keyword matches', async () => {
+    const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
+    const results = await retriever.search({
+      ...gstQuestion,
+      question:
+        'Under the Fixture (Widget Licensing) Rules, 2020, how early must a widget licence be renewed?',
+    });
+    expect(results[0]?.title).toBe('The Fixture (Widget Licensing) Rules, 2020');
+    retriever.close();
+  });
+
+  it('still declines a question naming an instrument that is not in the index', async () => {
+    const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
+    const results = await retriever.search({
+      ...gstQuestion,
+      question:
+        'Under the Negotiable Instruments Act, 1881, what is the penalty for a bounced cheque?',
+    });
+    expect(results).toEqual([]);
     retriever.close();
   });
 
