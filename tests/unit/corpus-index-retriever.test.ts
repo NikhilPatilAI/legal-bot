@@ -71,6 +71,17 @@ const databasePath = join(directory, 'fixture.sqlite');
     'जीएसटी पंजीकरण प्रमाणपत्र प्रत्येक व्यापार स्थल पर प्रदर्शित किया जाएगा और यह नियम सभी पंजीकृत आपूर्तिकर्ताओं पर लागू होता है GST registration',
   );
   insert('gst', 'Fixture GST short page', 'GST registration certificate page 4');
+  // Two consolidations of one rule set whose titles the old rule did not group.
+  insert(
+    'gst',
+    '15102020_CGST-Rules-2017-Part-A-Rules.pdf',
+    'Every widget levy return is filed quarterly by each fixture dealer in the fixture form.',
+  );
+  insert(
+    'gst',
+    'CGST Rules, 2017 as amended upto 01.01.2022 (Part-A Rules)',
+    'Every widget levy return is filed quarterly by each fixture dealer in the fixture form.',
+  );
   // A named instrument whose text uses no legal-area keyword.
   insert(
     'companies',
@@ -119,7 +130,9 @@ describe('CorpusIndexRetriever', () => {
   it('drops Hindi-dominant and near-empty chunks for an English question', async () => {
     const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
     const titles = (await retriever.search(gstQuestion)).map((item) => item.title);
-    expect(titles).toEqual(['Fixture GST circular']);
+    expect(titles[0]).toBe('Fixture GST circular');
+    expect(titles).not.toContain('Fixture GST Hindi notice');
+    expect(titles).not.toContain('Fixture GST short page');
     retriever.close();
   });
 
@@ -147,6 +160,30 @@ describe('CorpusIndexRetriever', () => {
     });
     expect(results[0]?.title).toBe('The Fixture (Widget Licensing) Rules, 2020');
     retriever.close();
+  });
+
+  it('can keep only the newest consolidation, using the scorer’s instrument families', async () => {
+    const levy = {
+      ...gstQuestion,
+      question: 'How often is a widget levy return filed under the CGST Rules?',
+    };
+    const titles = async (retriever: CorpusIndexRetriever) =>
+      (await retriever.search(levy))
+        .map((item) => item.title)
+        .filter((title) => /CGST/u.test(title));
+    const byTitle = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
+    expect((await titles(byTitle)).sort()).toEqual([
+      '15102020_CGST-Rules-2017-Part-A-Rules.pdf',
+      'CGST Rules, 2017 as amended upto 01.01.2022 (Part-A Rules)',
+    ]);
+    byTitle.close();
+    const byInstrument = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z', {
+      versionFamilies: 'instrument',
+    });
+    expect(await titles(byInstrument)).toEqual([
+      'CGST Rules, 2017 as amended upto 01.01.2022 (Part-A Rules)',
+    ]);
+    byInstrument.close();
   });
 
   it('still declines a question naming an instrument that is not in the index', async () => {
