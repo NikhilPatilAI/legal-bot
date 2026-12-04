@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-12-01T17:03:29.477Z",
+  "codeRevision": "3ed799144f94acfefa4f7e2220b6ac84765cb183",
+  "workingTreeDirty": false,
+  "baselineRevision": "a9eed3a3970862365d74f2b9593ae113fb25c5ab",
+  "dataset": {
+    "path": "data/eval/full-corpus-dev-3.eval.json",
+    "sha256": "db1b8343969e784831cd90bac22d4a2ffebbce688a14805be1399804140f490c"
+  },
+  "indexSha256": "016674a6296e700fc682d2004ccdf0efd880f8da922e59277e7a9cf72c450895",
+  "config": {
+    "rounds": 3,
+    "resultLimit": 6
+  },
+  "questions": 31,
+  "searches": 93,
+  "identicalResultsAndScores": 93,
+  "fasterThanBaseline": 93,
+  "latencyMs": {
+    "baseline": {
+      "p50": 2764,
+      "p95": 10518,
+      "max": 29787
+    },
+    "current": {
+      "p50": 631,
+      "p95": 1258,
+      "max": 1638
+    }
+  }
+}
