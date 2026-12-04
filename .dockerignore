@@ -10,3 +10,4 @@ data/index
 docs
 tests
 *.md
+data/models
