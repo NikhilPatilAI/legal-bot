@@ -1,0 +1,49 @@
+{
+  "label": "measured spend: tokens Azure Monitor reports for the embedding deployment",
+  "readAt": "2026-12-04",
+  "command": "az monitor metrics list --resource <qvo-rag-ai-pvhtxjb4v4dyo resource id> --metric ProcessedPromptTokens --start-time 2026-12-04T17:30:00Z --end-time 2026-12-04T19:30:00Z --interval PT5M --aggregation Total --filter \"ModelDeploymentName eq 'text-embedding-3-large'\"",
+  "deployment": "text-embedding-3-large (Standard)",
+  "fiveMinuteTotals": [
+    {
+      "t": "2026-12-04T17:35:00Z",
+      "total": 99130.0
+    },
+    {
+      "t": "2026-12-04T17:40:00Z",
+      "total": 113959.0
+    },
+    {
+      "t": "2026-12-04T17:45:00Z",
+      "total": 114587.0
+    },
+    {
+      "t": "2026-12-04T17:50:00Z",
+      "total": 116085.0
+    },
+    {
+      "t": "2026-12-04T17:55:00Z",
+      "total": 103858.0
+    },
+    {
+      "t": "2026-12-04T18:00:00Z",
+      "total": 106214.0
+    },
+    {
+      "t": "2026-12-04T18:05:00Z",
+      "total": 408339.0
+    },
+    {
+      "t": "2026-12-04T18:10:00Z",
+      "total": 1259508.0
+    }
+  ],
+  "tokens": 2321680,
+  "priceInrPer1kTokens": 0.0133,
+  "costInr": 30.88,
+  "notes": [
+    "Covers both cache runs. The first run (capacity 30) was stopped; its Node process kept running until about 18:12 UTC and re-embedded some texts the second run had cached, so part of this total is duplicate work.",
+    "The second run alone measured 1,464,920 tokens, INR 19.48 (dev-embedding-spend.json).",
+    "Deployment capacity was raised from 30 to 350 for the second run, with the owner's approval, and set back to 30 afterwards.",
+    "The measurement runs afterwards read every vector from the cache: 0 tokens billed."
+  ]
+}
