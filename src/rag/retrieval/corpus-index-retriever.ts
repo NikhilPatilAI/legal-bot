@@ -26,7 +26,8 @@ export interface RetrieverOptions {
   multiArea?: boolean;
   // Router B: with no area and no named instrument, search the whole index
   // when its best BM25 score is at most maxTopScore (negative; lower is better).
-  fallback?: { maxTopScore: number };
+  // On by default at -40, chosen on dev-3 and dev-4; null turns it off.
+  fallback?: { maxTopScore: number } | null;
 }
 
 // Retrieval over the SQLite FTS5 index built by `pnpm ingest` from PDFs.
@@ -66,7 +67,7 @@ export class CorpusIndexRetriever implements RagRetriever {
   ) {
     this.namedScope = options.namedScope ?? true;
     this.multiArea = options.multiArea ?? false;
-    this.fallback = options.fallback ?? null;
+    this.fallback = options.fallback === undefined ? { maxTopScore: -40 } : options.fallback;
     this.databasePath = resolve(databasePath);
     if (!existsSync(this.databasePath))
       throw new Error(`Corpus index not found at ${this.databasePath}; run pnpm ingest`);

@@ -90,7 +90,7 @@ describe('dev refusals', () => {
         retriever.close();
         return ids;
       };
-      const main = await refused({ namedScope: false });
+      const main = await refused({ namedScope: false, fallback: null });
       const current = await refused({});
       expect([...main].filter((id) => !current.has(id))).toEqual([]);
     },

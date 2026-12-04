@@ -238,7 +238,9 @@ describe('CorpusIndexRetriever', () => {
     expect((await search(100))[0]?.title).toBe('The Fixture (Widget Licensing) Rules, 2020');
     expect(await search(-1_000)).toEqual([]);
     // Without router B the question is declined.
-    const plain = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
+    const plain = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z', {
+      fallback: null,
+    });
     expect(await plain.search(noArea)).toEqual([]);
     plain.close();
   });

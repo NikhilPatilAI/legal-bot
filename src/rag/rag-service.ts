@@ -236,7 +236,14 @@ export class LegalRagService implements LegalRagClient {
         limitations,
       );
     }
-    if (explicitlyRequestsForeignLaw(input.question)) {
+    if (asksForCaseOutcomeOrLiveData(input.question)) {
+      return this.abstention(
+        requestId,
+        'The question asks about a particular case, a prediction or live data. The official texts in this corpus state the rules but cannot answer that; check the relevant portal or authority.',
+        limitations,
+      );
+    }
+    if (explicitlyRequestsForeignLaw(input.question) || namesForeignAuthority(input.question)) {
       return this.abstention(
         requestId,
         'The question explicitly requests a foreign jurisdiction that is outside this India-only test corpus.',
@@ -736,6 +743,24 @@ export function extractSection(question: string): string | null {
 function explicitlyRequestsForeignLaw(question: string): boolean {
   return /\b(?:france|french|germany|german|england|english law|united kingdom|uk|uk law|united states|u\.s\. law|us law|american law|delaware|new york law|california law|canada|canadian|australia|australian|singapore|singaporean|hong kong law|european union law|eu law)\b/iu.test(
     question,
+  );
+}
+
+// Foreign registries and regulators named without a country (dev-4 refusals).
+function namesForeignAuthority(question: string): boolean {
+  return /\b(?:uspto|euipo|eu trade ?marks?|us trade ?marks?|companies house|hmrc|acra|asic)\b/iu.test(
+    question,
+  );
+}
+
+// A particular person's case, a prediction or live data: an official text can
+// state the rule but not the outcome, a filing's status or today's figures.
+function asksForCaseOutcomeOrLiveData(question: string): boolean {
+  return (
+    /\bwill\s+(?:my|the\s+(?:nclt|nclat|tribunal|court|registrar|department|officer|authority))\b[^?]{0,80}\b(?:approve|approved|admit|admitted|accept|accepted|reject|rejected|grant|granted)\b/iu.test(
+      question,
+    ) ||
+    /\b(?:status of my|my [a-z ]{0,30}application (?:number|no\.?)|today'?s)\b/iu.test(question)
   );
 }
 

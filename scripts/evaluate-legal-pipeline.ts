@@ -131,9 +131,7 @@ const routerOptions = (config: string): RetrieverOptions => {
   return {
     namedScope: !parts.has('main'),
     multiArea: parts.has('a'),
-    ...(parts.has('b')
-      ? { fallback: { maxTopScore: Number(values['fallback-max-top-score']) } }
-      : {}),
+    fallback: parts.has('b') ? { maxTopScore: Number(values['fallback-max-top-score']) } : null,
     versionFamilies: parts.has('r1') ? 'instrument' : 'title',
   };
 };

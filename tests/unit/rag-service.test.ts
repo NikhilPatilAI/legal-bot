@@ -159,6 +159,44 @@ describe('LegalRagService', () => {
     expect(result.answer).toContain('Section 188 was not found');
   });
 
+  const declinesWithoutSearch = async (question: string) => {
+    const retriever = new StubRetriever();
+    const search = vi.spyOn(retriever, 'search');
+    const result = await new LegalRagService(retriever, new DeterministicExtractComposer()).query(
+      { question, legalCategory: 'corporate', jurisdiction: 'India', resultLimit: 5 },
+      'request-scope',
+    );
+    return result.abstained && search.mock.calls.length === 0;
+  };
+
+  it('declines foreign trade mark offices and registries before any search', async () => {
+    expect(await declinesWithoutSearch('When must a trade mark be renewed with the USPTO?')).toBe(
+      true,
+    );
+    expect(
+      await declinesWithoutSearch('How long does an EUIPO trade mark registration last?'),
+    ).toBe(true);
+    expect(
+      await declinesWithoutSearch('Within how many months must a trade mark renewal be filed?'),
+    ).toBe(false);
+  });
+
+  it('declines predictions, personal case status and live data before any search', async () => {
+    for (const question of [
+      'Will my pending GST refund claim be approved this month?',
+      'Will the NCLT admit my insolvency application?',
+      'What is the current status of my trade mark application number 6123456?',
+      "What is today's reference rate for the US dollar?",
+    ])
+      expect([question, await declinesWithoutSearch(question)]).toEqual([question, true]);
+    for (const question of [
+      'What rate of interest applies to delayed payment of GST?',
+      'Within how many days must the Registrar decide a trade mark application?',
+      'Will a company be struck off if it does not file its annual return?',
+    ])
+      expect([question, await declinesWithoutSearch(question)]).toEqual([question, false]);
+  });
+
   it('abstains without retrieval for an explicit homicide punishment question', async () => {
     const retriever = new StubRetriever();
     const search = vi.spyOn(retriever, 'search');
