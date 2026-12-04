@@ -23,7 +23,9 @@ import {
 } from '../src/rag/retrieval/corpus-index-retriever.js';
 import { HybridRetriever } from '../src/rag/retrieval/hybrid-retriever.js';
 import { ProvisionExpansionRetriever } from '../src/rag/retrieval/provision-expansion-retriever.js';
+import { createCrossEncoderScorer } from '../src/rag/retrieval/cross-encoder-scorer.js';
 import { ProvisionGraph } from '../src/rag/retrieval/provision-graph.js';
+import { RerankingRetriever } from '../src/rag/retrieval/reranking-retriever.js';
 import { HistoricalProvisionStore } from '../src/rag/temporal/historical-provision-store.js';
 import { DeterministicClaimVerifier } from '../src/rag/verification/claim-verifier.js';
 
@@ -73,9 +75,11 @@ const { values } = parseArgs({
     // Index mode: comma-separated router configurations, each run in turn and
     // labelled "index-<config>". Parts joined by "+": main (keyword router of
     // a9eed3a), a0 (named instruments pass the guard), a (all matching areas),
-    // b (whole-index fallback), r1 (instrument families in the newest filter).
+    // b (whole-index fallback), r1 (instrument families in the newest filter),
+    // rerank (local cross-encoder over the top --rerank-candidates).
     routers: { type: 'string' },
     'fallback-max-top-score': { type: 'string', default: '-40' },
+    'rerank-candidates': { type: 'string', default: '50' },
     out: { type: 'string' },
     // Comma-separated configuration labels to run (default: all).
     only: { type: 'string' },
@@ -126,7 +130,7 @@ const routerConfigs = values.routers?.split(',').map((item) => item.trim()) ?? [
 const routerOptions = (config: string): RetrieverOptions => {
   const parts = new Set(config.split('+'));
   for (const part of parts)
-    if (!['main', 'a0', 'a', 'b', 'r1'].includes(part))
+    if (!['main', 'a0', 'a', 'b', 'r1', 'rerank'].includes(part))
       throw new Error(`Unknown router part "${part}"`);
   return {
     namedScope: !parts.has('main'),
@@ -147,13 +151,22 @@ const warmUpMs = (await indexRetriever?.warmUp()) ?? 0;
 const configurations: Array<{ label: string; retriever: RagRetriever }> =
   corpusMode === 'index'
     ? routerConfigs.length > 0
-      ? routerConfigs.map((config, index) => ({
-          label: `index-${config}`,
-          retriever:
-            index === 0
-              ? indexRetriever!
-              : new CorpusIndexRetriever(indexPath, builtAt(), routerOptions(config)),
-        }))
+      ? await Promise.all(
+          routerConfigs.map(async (config, index) => {
+            const retriever =
+              index === 0
+                ? indexRetriever!
+                : new CorpusIndexRetriever(indexPath, builtAt(), routerOptions(config));
+            return {
+              label: `index-${config}`,
+              retriever: config.split('+').includes('rerank')
+                ? new RerankingRetriever(retriever, await createCrossEncoderScorer(), {
+                    candidates: Number(values['rerank-candidates']),
+                  })
+                : retriever,
+            };
+          }),
+        )
       : [
           { label: 'index', retriever: indexRetriever! },
           ...(values.hybrid ? [{ label: 'index-hybrid', retriever: await hybridRetriever() }] : []),
