@@ -24,6 +24,7 @@ import {
 import { HybridRetriever } from '../src/rag/retrieval/hybrid-retriever.js';
 import { ProvisionExpansionRetriever } from '../src/rag/retrieval/provision-expansion-retriever.js';
 import { createCrossEncoderScorer } from '../src/rag/retrieval/cross-encoder-scorer.js';
+import { createAzureEmbeddingScorer } from '../src/rag/retrieval/embedding-scorer.js';
 import { ProvisionGraph } from '../src/rag/retrieval/provision-graph.js';
 import { RerankingRetriever } from '../src/rag/retrieval/reranking-retriever.js';
 import { HistoricalProvisionStore } from '../src/rag/temporal/historical-provision-store.js';
@@ -76,7 +77,8 @@ const { values } = parseArgs({
     // labelled "index-<config>". Parts joined by "+": main (keyword router of
     // a9eed3a), a0 (named instruments pass the guard), a (all matching areas),
     // b (whole-index fallback), r1 (instrument families in the newest filter),
-    // rerank (local cross-encoder over the top --rerank-candidates).
+    // rerank (local cross-encoder over the top --rerank-candidates),
+    // embed (Azure embeddings over the same candidates, cached on disk).
     routers: { type: 'string' },
     'fallback-max-top-score': { type: 'string', default: '-40' },
     'rerank-candidates': { type: 'string', default: '50' },
@@ -130,7 +132,7 @@ const routerConfigs = values.routers?.split(',').map((item) => item.trim()) ?? [
 const routerOptions = (config: string): RetrieverOptions => {
   const parts = new Set(config.split('+'));
   for (const part of parts)
-    if (!['main', 'a0', 'a', 'b', 'r1', 'rerank'].includes(part))
+    if (!['main', 'a0', 'a', 'b', 'r1', 'rerank', 'embed'].includes(part))
       throw new Error(`Unknown router part "${part}"`);
   return {
     namedScope: !parts.has('main'),
@@ -148,6 +150,8 @@ const indexRetriever =
       )
     : null;
 const warmUpMs = (await indexRetriever?.warmUp()) ?? 0;
+// Shared by every 'embed' configuration; reports the embedding tokens billed.
+let embeddingScorer: Awaited<ReturnType<typeof createAzureEmbeddingScorer>> | undefined;
 const configurations: Array<{ label: string; retriever: RagRetriever }> =
   corpusMode === 'index'
     ? routerConfigs.length > 0
@@ -163,7 +167,17 @@ const configurations: Array<{ label: string; retriever: RagRetriever }> =
                 ? new RerankingRetriever(retriever, await createCrossEncoderScorer(), {
                     candidates: Number(values['rerank-candidates']),
                   })
-                : retriever,
+                : config.split('+').includes('embed')
+                  ? new RerankingRetriever(
+                      retriever,
+                      (embeddingScorer ??= await createAzureEmbeddingScorer()),
+                      {
+                        candidates: Number(values['rerank-candidates']),
+                        // Whole pages: the embedding model reads up to 8,191 tokens.
+                        windowCharacters: 10_000,
+                      },
+                    )
+                  : retriever,
             };
           }),
         )
@@ -251,6 +265,7 @@ const report = {
       : { mode: 'sections', path: relativePath(corpusPath), sha256: await sha256File(corpusPath) },
   history: { path: relativePath(historyPath), sha256: await sha256File(historyPath) },
   modelUsage: composer.mode === 'azure_openai' ? usageByRun : null,
+  rerankEmbeddingTokens: embeddingScorer?.tokensUsed() ?? null,
   composerErrors,
   runs,
 };

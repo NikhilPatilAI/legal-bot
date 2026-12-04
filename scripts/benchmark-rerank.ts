@@ -8,6 +8,7 @@ import { wilson } from '../src/rag/evaluation/statistics.js';
 import type { RagRetriever } from '../src/rag/rag-service.js';
 import { CorpusIndexRetriever } from '../src/rag/retrieval/corpus-index-retriever.js';
 import { createCrossEncoderScorer } from '../src/rag/retrieval/cross-encoder-scorer.js';
+import { createAzureEmbeddingScorer } from '../src/rag/retrieval/embedding-scorer.js';
 import { RerankingRetriever } from '../src/rag/retrieval/reranking-retriever.js';
 
 // Retrieval-only comparison of BM25 (the default router and filters) with BM25
@@ -28,6 +29,8 @@ const { values } = parseArgs({
     'index-built-at': { type: 'string', default: '2026-09-02T11:52:00.000Z' },
     top: { type: 'string', default: '5' },
     candidates: { type: 'string', default: '50' },
+    // cross-encoder (local MiniLM) or embeddings (Azure, cached on disk).
+    scorer: { type: 'string', default: 'cross-encoder' },
     out: { type: 'string' },
   },
 });
@@ -38,8 +41,11 @@ assertTraceable(values.out, git);
 const top = Number(values.top);
 const bm25 = new CorpusIndexRetriever(values.index, values['index-built-at']);
 await bm25.warmUp();
-const reranked = new RerankingRetriever(bm25, await createCrossEncoderScorer(), {
+const embeddings = values.scorer === 'embeddings' ? await createAzureEmbeddingScorer() : null;
+const reranked = new RerankingRetriever(bm25, embeddings ?? (await createCrossEncoderScorer()), {
   candidates: Number(values.candidates),
+  // Whole pages for embeddings: the model reads up to 8,191 tokens.
+  ...(embeddings ? { windowCharacters: 10_000 } : {}),
 });
 const arms: Array<[string, RagRetriever]> = [
   ['bm25', bm25],
@@ -54,7 +60,9 @@ const report: Record<string, unknown> = {
   config: {
     top,
     candidates: Number(values.candidates),
-    model: 'Xenova/ms-marco-MiniLM-L-6-v2 (int8)',
+    model: embeddings
+      ? `${process.env.AZURE_OPENAI_EMBEDDING_DEPLOYMENT} (1024 dimensions, cached)`
+      : 'Xenova/ms-marco-MiniLM-L-6-v2 (int8)',
   },
   datasets: {},
 };
@@ -113,5 +121,6 @@ for (const path of values.datasets.split(',')) {
     ),
   };
 }
+report.embeddingTokensBilled = embeddings?.tokensUsed() ?? null;
 if (values.out) await writeFile(values.out, `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify(report.datasets, null, 2));

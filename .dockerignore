@@ -11,3 +11,4 @@ docs
 tests
 *.md
 data/models
+data/cache
