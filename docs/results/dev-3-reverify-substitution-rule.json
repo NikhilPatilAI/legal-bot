@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-05T12:08:59.226Z",
+  "codeRevision": "2d0b7ce9dc824db7706a2ce85adde48df20087c4",
+  "workingTreeDirty": false,
+  "baselineRevision": "a9eed3a3970862365d74f2b9593ae113fb25c5ab",
+  "source": {
+    "report": "docs/results/dev-3-azure-confidence.json",
+    "sha256": "1beb24b1a9374351d647bf21b7281fe3b4c8e85c4f8c40e5362058ede9313c51"
+  },
+  "indexSha256": "016674a6296e700fc682d2004ccdf0efd880f8da922e59277e7a9cf72c450895",
+  "note": "Answers the run showed, re-verified against the pages they cited. Evidence is rebuilt from citations, so both verifiers see the same approximate evidence; the baseline count includes withholds caused by that approximation.",
+  "answers": 23,
+  "withheldByBaseline": 3,
+  "withheldByCurrent": 4,
+  "newlyWithheld": [
+    {
+      "id": "dev3-companies-3",
+      "claims": [
+        {
+          "claim": "It defines a financial instrument as a contract giving rise to both a financial asset of one enterprise and a financial liability or equity shares of another enterprise.",
+          "reasons": ["verbatim_substitution"]
+        }
+      ]
+    }
+  ]
+}
