@@ -35,6 +35,9 @@ export type ClaimReason =
   // The claim copies the source except for its negation or modal words
   // ("shall" -> "shall not", "shall" -> "may").
   | 'verbatim_edit'
+  // The claim copies the source span except for a few words replaced by
+  // different, meaningful words (a swapped entity, actor, condition or scope).
+  | 'verbatim_substitution'
   | 'quotation_not_found'
   | 'polarity_mismatch'
   | 'number_not_in_source'
@@ -212,6 +215,150 @@ export function verbatimCopy(claim: string, passages: readonly string[]): 'same'
     }
   }
   return edited ? 'edited' : null;
+}
+
+// Words a faithful copy may add or replace without changing the rule: articles,
+// pronouns and their referents' determiners, auxiliaries, connectives.
+const FUNCTION_WORDS = new Set([
+  'a',
+  'an',
+  'the',
+  'and',
+  'or',
+  'of',
+  'to',
+  'in',
+  'it',
+  'its',
+  'he',
+  'she',
+  'his',
+  'her',
+  'they',
+  'them',
+  'their',
+  'this',
+  'that',
+  'these',
+  'those',
+  'such',
+  'said',
+  'which',
+  'who',
+  'whom',
+  'is',
+  'are',
+  'was',
+  'were',
+  'be',
+  'been',
+  'has',
+  'have',
+  'had',
+  // Prepositions a restatement reshuffles ("for a related party contract").
+  // Time and condition words such as before, after, within and until are not
+  // listed: they change the rule.
+  'for',
+  'by',
+  'with',
+  'on',
+  'at',
+  'from',
+  'as',
+  'into',
+  'upon',
+  'per',
+  // Restating "shall": "section 173 requires every company to", "a company
+  // needs the consent of". Modality itself is checked elsewhere.
+  'require',
+  'required',
+  'need',
+  'needed',
+  'must',
+  'mandatory',
+  'obliged',
+]);
+const MIN_SUBSTITUTION_CLAIM_WORDS = 8;
+// Spelling variants with one meaning.
+const SAME_WORD: Readonly<Record<string, string>> = { till: 'until' };
+
+// Word form for alignment: suffixes stripped, then the first five letters, as
+// the answer scorer compares facts (factPresent). "gives" and "giving",
+// "participating" and "participation", "scrutinise" and "scrutinize" align;
+// "private" and "public", "Central" and "State", "before" and "after" do not.
+function alignmentStem(word: string): string {
+  const base = SAME_WORD[word] ?? word;
+  if (base.length <= 4 || /^\d/u.test(base)) return base;
+  return base.replace(/(?:ing|ed|es|s|e)$/u, '').slice(0, 5);
+}
+// Compared in the same stemmed form as the aligned words.
+const UNMEANINGFUL_STEMS = new Set([...FUNCTION_WORDS, ...EDIT_WORDS].map(alignmentStem));
+const MIN_COPIED_SHARE = 0.8;
+const MAX_REPLACED_SOURCE_WORDS = 6;
+
+/**
+ * Whether a claim copies a source span but replaces a few meaningful words
+ * with different ones. Claim and span are aligned word by word (longest common
+ * subsequence, on stems); a gap where both sides have unmatched words is a
+ * replacement. It counts only when the claim side brings meaningful words that
+ * the span does not contain at all (so reordering is not a replacement) and
+ * the span side loses meaningful words (so "he" -> "the director" is allowed).
+ */
+export function substitutesTerm(claim: string, span: string): boolean {
+  const claimWords = wordsOf(claim.replace(FRAMING_PHRASE, '')).map(alignmentStem);
+  if (claimWords.length < MIN_SUBSTITUTION_CLAIM_WORDS) return false;
+  const spanWords = wordsOf(span).map(alignmentStem);
+  const n = claimWords.length;
+  const m = spanWords.length;
+  // lengths[i][j] = LCS of claimWords[i..] and spanWords[j..]
+  const lengths = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i -= 1)
+    for (let j = m - 1; j >= 0; j -= 1)
+      lengths[i]![j] =
+        claimWords[i] === spanWords[j]
+          ? lengths[i + 1]![j + 1]! + 1
+          : Math.max(lengths[i + 1]![j]!, lengths[i]![j + 1]!);
+  if (lengths[0]![0]! / n < MIN_COPIED_SHARE) return false;
+  const pairs: Array<[number, number]> = [];
+  for (let i = 0, j = 0; i < n && j < m;)
+    if (claimWords[i] === spanWords[j]) pairs.push([i++, j++]);
+    else if (lengths[i + 1]![j]! >= lengths[i]![j + 1]!) i += 1;
+    else j += 1;
+  const meaningful = (word: string) => !UNMEANINGFUL_STEMS.has(word) && !/^\d/u.test(word);
+  const replaces = (addedWords: string[], removed: string[]) => {
+    const added = addedWords.filter(meaningful);
+    return (
+      added.length > 0 &&
+      removed.length <= MAX_REPLACED_SOURCE_WORDS &&
+      removed.some(meaningful) &&
+      added.every((word) => !unmatchedSpan.has(word))
+    );
+  };
+  if (pairs.length === 0) return false;
+  // Span words the alignment did not use. A claim word found among them was
+  // moved, not replaced; one found only among matched words was not taken
+  // from the source at this place ("State" in "approved by the State
+  // Government" when the source's "State" belongs to "from one State to
+  // another").
+  const used = new Set(pairs.map(([, spanAt]) => spanAt));
+  const unmatchedSpan = new Set(spanWords.filter((_, index) => !used.has(index)));
+  for (let k = 0; k + 1 < pairs.length; k += 1) {
+    const [claimAt, spanAt] = pairs[k]!;
+    const [nextClaim, nextSpan] = pairs[k + 1]!;
+    if (replaces(claimWords.slice(claimAt + 1, nextClaim), spanWords.slice(spanAt + 1, nextSpan)))
+      return true;
+  }
+  // At either end, the claim's extra words are compared with as many span
+  // words, plus two, on the same side.
+  const [firstClaim, firstSpan] = pairs[0]!;
+  const [lastClaim, lastSpan] = pairs.at(-1)!;
+  const head = claimWords.slice(0, firstClaim);
+  const tail = claimWords.slice(lastClaim + 1);
+  return (
+    (head.length > 0 &&
+      replaces(head, spanWords.slice(Math.max(0, firstSpan - head.length - 2), firstSpan))) ||
+    (tail.length > 0 && replaces(tail, spanWords.slice(lastSpan + 1, lastSpan + 3 + tail.length)))
+  );
 }
 
 const DISCLAIMER_MARKERS = [
@@ -501,6 +648,14 @@ export class DeterministicClaimVerifier implements AnswerVerifier {
       scope.map((item) => item.evidence.text),
     );
     if (copy === 'edited') downgrade('contradicted', 'verbatim_edit');
+    // A copy with a legal term swapped ("private company" for "public
+    // company", "auditor" for "Board of Directors", "after" for "before")
+    // keeps every word the other checks look at, so it is caught here.
+    else if (
+      copy === null &&
+      (substitutesTerm(text, best.unit.text) || substitutesTerm(text, best.windowText))
+    )
+      downgrade('contradicted', 'verbatim_substitution');
     const claimNegated = isNegated(text);
     const bestUnitScore = containmentScore(claimTokens, best.unit.tokens);
     const matchedClause = bestClause(claimTokens, best.unit.text);
