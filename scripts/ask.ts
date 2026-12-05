@@ -37,7 +37,7 @@ const result = await service.query(
     question,
     legalCategory: 'all',
     jurisdiction: 'India',
-    resultLimit: 5,
+    resultLimit: 6,
     ...(values['as-of'] ? { asOfDate: values['as-of'] } : {}),
   },
   randomUUID(),

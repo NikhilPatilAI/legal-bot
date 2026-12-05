@@ -19,7 +19,8 @@ The Companies Act, 2013 is also bundled as a **section-level corpus** (`data/sec
 
 ```
 question
-  → scope checks          foreign law, unsupported areas, non-existent sections → decline
+  → scope checks          foreign law or registries, criminal violence, a case's outcome or
+                          today's figures → decline; unsupported area → decline (see router)
   → retrieve              up to 5 evidence passages
   → (sections mode)       add connected provisions: definitions and cross-referenced sections
   → (as-of date)          swap in the historical text in force on that date, or decline
@@ -31,15 +32,17 @@ question
 
 ### Retrieval (`src/rag/retrieval/corpus-index-retriever.ts`)
 
-1. **Out-of-area guard:** `legal-category.ts` maps the question to a legal area (GST, trade marks, LLP, SEBI, insolvency, FEMA, income tax, companies, case law). No area means no evidence, so the service declines without searching.
+1. **Router** (`legal-category.ts`, `corpus-index-retriever.ts`). A keyword list maps the question to a legal area (GST, trade marks, LLP, SEBI, insolvency, FEMA, income tax, companies, case law). If no keyword matches, the question still passes when it names an instrument the index holds as its own document ("Companies (Share Capital and Debentures) Rules, 2014"), and the area comes from that document. Failing both, the whole index is searched, and the question passes only if BM25's best score is at most -40 (router B); otherwise the service declines. Chosen on dev-4 ([DECISIONS.md](DECISIONS.md) record 5).
 2. **Text-quality filter:** skips pages that are mostly Devanagari (for English questions), legacy-font garble ("Hkkx …"), or near-empty.
 3. **Definition lookup:** "what does _X_ mean" questions first fetch pages that print `"X" means`.
 4. **Named-instrument routing:** if the question names an Act, Rules or Regulations that exists in the index as its own document, that document fills up to half the evidence budget.
-5. **BM25 search** (`fts-query.ts` builds a safe, quoted FTS5 query), filtered by legal area.
+5. **BM25 search** (`fts-query.ts` builds a safe, quoted FTS5 query; `fts-search.ts` runs it), filtered by legal area. Matches are ranked inside FTS5 and only the best are joined to their text; the depth grows until no unseen row could enter the results, so the result is exact. SQLite calls are synchronous: search yields between statements, and the service checks the clock after search and verification, so an overrun is a timeout.
 6. **Version families:** titles such as "CGST Act, 2017 as amended up to 01.01.2022" are parsed into a family and a date; only the newest version of each instrument is kept.
 7. **Heading ranking:** pages whose section headings share words with the question ("7. Designated partners.—") come first; table-of-contents pages come last.
 
-**Optional hybrid search** (`hybrid-retriever.ts`, `HYBRID_RETRIEVAL=true`): BM25 results and embedding (text-embedding-3-large) nearest neighbours are merged with Reciprocal Rank Fusion. The out-of-area guard still applies first. Measured on the sample corpus it did not beat BM25 (see EVALUATION.md), so it is off by default.
+**Optional second stages, off by default.** `hybrid-retriever.ts` merges BM25 with embedding nearest neighbours (Reciprocal Rank Fusion). `reranking-retriever.ts` takes BM25's top 50 and re-orders them with a local cross-encoder (`cross-encoder-scorer.ts`, MiniLM-L6 ONNX via transformers.js) or Azure embeddings cached on disk (`embedding-scorer.ts`). On dev-3 + dev-4 neither beat BM25 (EVALUATION.md section 4).
+
+**Version families** (`version-family.ts`) decide which documents are versions of one instrument, for scoring. Retrieval's newest-version filter keeps the older title rule: the new families lost answers there on dev-3.
 
 `legal-section-json-retriever.ts` does section-aware scoring for the Companies Act corpus, and `provision-expansion-retriever.ts` adds definitions (section 2) and cross-referenced sections within the same evidence budget.
 
@@ -61,10 +64,11 @@ The answer is split into claims (sentences and list items, with the lead-in of e
 | Modality          | "may" vs "shall"                                                                                                                                                 |
 | Verbatim edits    | a sentence copied word for word except for its negation or modal words ("shall have effect" for "shall not have effect")                                         |
 | Denied exceptions | "without exception" when the source has a proviso                                                                                                                |
+| Swapped terms     | a near-copy of the source with one legal term replaced ("private company" for "public company", "auditor" for "Board of Directors"): marked unsupported          |
 
 Policy (`rag-service.ts`): any contradicted claim, fabricated citation or fabricated quotation, or fewer than half the claims supported, and the answer is **withheld**. A warning is added when the cited text has provisos the answer does not mention.
 
-Selective answering (`answerConfidence` in `rag-service.ts`): a verified answer scores `supported-claim share × mean match score of supported claims`, halved if it hedges ("the evidence does not state ..."). Below `CONFIDENCE_THRESHOLD` (0.70 with the Azure composer, chosen on the dev set) the response keeps the citations but replaces the answer with a sources-only message. Every response carries `confidence`.
+Selective answering (`answerConfidence` in `rag-service.ts`): a verified answer scores `supported-claim share × mean match score of supported claims`, halved if it hedges ("the evidence does not state ..."). Below `CONFIDENCE_THRESHOLD` the response keeps the citations but replaces the answer with a sources-only message. The default is 0 (off): on dev-3 + dev-4 and on held-out-5, precision did not rise with the threshold. Every response carries `confidence`.
 
 ### Point-in-time answers (`src/rag/temporal/historical-provision-store.ts`)
 
@@ -86,10 +90,10 @@ Selective answering (`answerConfidence` in `rag-service.ts`): a verified answer 
 
 ## Design decisions
 
-| Decision                  | Alternative         | Why                                                                                                                                                                         |
-| ------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SQLite FTS5 (BM25)        | Vector database     | Legal questions are keyword-heavy (section numbers, defined terms); BM25 is exact, explainable and free to run. Azure AI Search hybrid retrieval is available as an option. |
-| Deterministic verifier    | LLM-as-judge        | Reproducible, free, fast (milliseconds) and testable; measured with a perturbation benchmark.                                                                               |
-| Withhold on contradiction | Show with a warning | In legal information, a confident wrong answer is worse than no answer.                                                                                                     |
-| Page-level citations      | Chunk ids           | Users can open the official PDF at the cited page.                                                                                                                          |
-| Content-addressed ids     | Sequential ids      | Re-ingestion is idempotent and evaluation sets stay valid across machines.                                                                                                  |
+| Decision                  | Alternative         | Why                                                                                                                                                                                   |
+| ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SQLite FTS5 (BM25)        | Vector database     | Legal questions are keyword-heavy (section numbers, defined terms); BM25 is exact, explainable and free to run. Rerankers and hybrid search were measured on dev and did not beat it. |
+| Deterministic verifier    | LLM-as-judge        | Reproducible, free, fast (milliseconds) and testable; measured with a perturbation benchmark.                                                                                         |
+| Withhold on contradiction | Show with a warning | In legal information, a confident wrong answer is worse than no answer.                                                                                                               |
+| Page-level citations      | Chunk ids           | Users can open the official PDF at the cited page.                                                                                                                                    |
+| Content-addressed ids     | Sequential ids      | Re-ingestion is idempotent and evaluation sets stay valid across machines.                                                                                                            |

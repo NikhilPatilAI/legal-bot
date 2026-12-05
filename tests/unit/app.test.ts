@@ -66,7 +66,7 @@ describe('HTTP API', () => {
     expect(allowed.statusCode).toBe(200);
     expect(allowed.headers['cache-control']).toBe('no-store');
     expect(ragService.query).toHaveBeenCalledWith(
-      expect.objectContaining({ legalCategory: 'all', jurisdiction: 'India', resultLimit: 5 }),
+      expect.objectContaining({ legalCategory: 'all', jurisdiction: 'India', resultLimit: 6 }),
       expect.any(String),
       expect.any(AbortSignal),
     );
@@ -141,14 +141,14 @@ describe('configuration', () => {
     expect(() => loadConfig({ COMPOSER: 'azure_openai' })).toThrow(/AZURE_OPENAI_ENDPOINT/u);
   });
 
-  it('enables selective answering by default only for the model composer', () => {
+  it('leaves selective answering off unless a threshold is set', () => {
     const azure = {
       COMPOSER: 'azure_openai',
       AZURE_OPENAI_ENDPOINT: 'https://example.openai.azure.com/',
       AZURE_OPENAI_GENERATION_DEPLOYMENT: 'model',
     };
     expect(loadConfig({}).rag.confidenceThreshold).toBe(0);
-    expect(loadConfig(azure).rag.confidenceThreshold).toBe(0.7);
+    expect(loadConfig(azure).rag.confidenceThreshold).toBe(0);
     expect(loadConfig({ ...azure, CONFIDENCE_THRESHOLD: '0' }).rag.confidenceThreshold).toBe(0);
     expect(() => loadConfig({ CONFIDENCE_THRESHOLD: '2' })).toThrow();
   });
