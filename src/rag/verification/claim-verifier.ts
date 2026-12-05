@@ -650,12 +650,15 @@ export class DeterministicClaimVerifier implements AnswerVerifier {
     if (copy === 'edited') downgrade('contradicted', 'verbatim_edit');
     // A copy with a legal term swapped ("private company" for "public
     // company", "auditor" for "Board of Directors", "after" for "before")
-    // keeps every word the other checks look at, so it is caught here.
+    // keeps every word the other checks look at, so it is caught here. It
+    // marks the claim unsupported, not contradicted: on dev, model answers
+    // restating a referent ("SEBI" for "the Board") or a unit ("12% per
+    // annum") tripped it, so it lowers confidence instead of withholding.
     else if (
       copy === null &&
       (substitutesTerm(text, best.unit.text) || substitutesTerm(text, best.windowText))
     )
-      downgrade('contradicted', 'verbatim_substitution');
+      downgrade('unsupported', 'verbatim_substitution');
     const claimNegated = isNegated(text);
     const bestUnitScore = containmentScore(claimTokens, best.unit.tokens);
     const matchedClause = bestClause(claimTokens, best.unit.text);
