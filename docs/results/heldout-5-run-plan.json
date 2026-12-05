@@ -1,0 +1,28 @@
+{
+  "decidedAt": "2026-12-05",
+  "dataset": {
+    "path": "data/eval/full-corpus-heldout-5.eval.json",
+    "sha256": "e4e17e06c3c5ba3f70752140bb60f98ea214d3c75d190634c9d4a49735acf4cb"
+  },
+  "systems": {
+    "a_main": {
+      "revision": "a9eed3a3970862365d74f2b9593ae113fb25c5ab",
+      "how": "clean git worktree of main, its own scripts/evaluate-legal-pipeline.ts unchanged",
+      "minConfidence": 0.7,
+      "why": "main's default threshold with the Azure composer"
+    },
+    "b_branch": {
+      "revision": "258e98b (improve/interview-ready)",
+      "minConfidence": 0,
+      "why": "The pre-registered dev rule (lowest threshold with >= 95% pooled dev precision) gave 1.00, answering 3 of 101. Dev precision was about 88% at every useful threshold (dev-threshold-choice.json), so the author chose 0 (selection off) on 2026-12-05, before any held-out-5 run."
+    }
+  },
+  "shared": {
+    "composer": "Azure OpenAI gpt-5-6-luna, same deployment and API version",
+    "budget": 6,
+    "answerTimeoutMs": 60000,
+    "pauseMs": 6000,
+    "index": "data/index/full-corpus-index.sqlite, sha256 016674a6296e700fc682d2004ccdf0efd880f8da922e59277e7a9cf72c450895, --index-built-at 2026-09-02T11:52:00.000Z"
+  },
+  "protocol": "Each system runs once. No reruns and no tuning after seeing results. Reported side by side with paired exact McNemar tests on fully correct and on answered-and-wrong."
+}
