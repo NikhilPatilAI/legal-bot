@@ -125,7 +125,7 @@ describe('verbatim substitution', () => {
   const verdict = async (claim: string) =>
     (await new DeterministicClaimVerifier().verify(claim, [source])).claims[0]!;
 
-  it('contradicts a copied sentence with one legal term swapped', async () => {
+  it('does not support a copied sentence with one legal term swapped', async () => {
     for (const claim of [
       'Every listed private company shall place the annual report before the Board of Directors within thirty days from the date of incorporation.',
       'Every listed public company shall place the annual report before the auditor within thirty days from the date of incorporation.',
@@ -135,7 +135,7 @@ describe('verbatim substitution', () => {
       const result = await verdict(claim);
       expect([claim, result.status, result.reasons]).toEqual([
         claim,
-        'contradicted',
+        'unsupported',
         ['verbatim_substitution'],
       ]);
     }
