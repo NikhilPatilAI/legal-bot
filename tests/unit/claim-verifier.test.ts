@@ -115,3 +115,45 @@ describe('DeterministicClaimVerifier', () => {
     expect(report.unverifiedClaimCount).toBe(1);
   });
 });
+
+// Synthetic statute text (not law), for the substitution rule.
+describe('verbatim substitution', () => {
+  const source = evidence({
+    sectionIdentifier: '9',
+    text: 'Section 9 — Fixture. Every listed public company shall place the annual report before the Board of Directors within thirty days from the date of incorporation, and he shall file it with the Registrar.',
+  });
+  const verdict = async (claim: string) =>
+    (await new DeterministicClaimVerifier().verify(claim, [source])).claims[0]!;
+
+  it('does not support a copied sentence with one legal term swapped', async () => {
+    for (const claim of [
+      'Every listed private company shall place the annual report before the Board of Directors within thirty days from the date of incorporation.',
+      'Every listed public company shall place the annual report before the auditor within thirty days from the date of incorporation.',
+      'Every unlisted public company shall place the annual report before the Board of Directors within thirty days from the date of incorporation.',
+      'Every listed public company shall place the annual report before the Board of Directors within thirty days from the date of dissolution.',
+    ]) {
+      const result = await verdict(claim);
+      expect([claim, result.status, result.reasons]).toEqual([
+        claim,
+        'unsupported',
+        ['verbatim_substitution'],
+      ]);
+    }
+  });
+
+  it('accepts a copy that only names who a pronoun refers to, or adds a citation', async () => {
+    for (const claim of [
+      'Every listed public company shall place the annual report before the Board of Directors within thirty days from the date of incorporation.',
+      'The company shall file it with the Registrar.',
+      'Under Section 9, every listed public company shall place the annual report before the Board of Directors within thirty days from the date of incorporation.',
+    ])
+      expect([claim, (await verdict(claim)).status]).toEqual([claim, 'supported']);
+  });
+
+  it('leaves a loose paraphrase to the ordinary checks', async () => {
+    const result = await verdict(
+      'A listed public company must put its annual report before its board within thirty days of being incorporated.',
+    );
+    expect(result.reasons).not.toContain('verbatim_substitution');
+  });
+});

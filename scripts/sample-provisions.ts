@@ -1,7 +1,9 @@
-import { writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { parseArgs } from 'node:util';
 
+import { usedProvisions, type SampledProvision } from '../src/rag/evaluation/provision-sampling.js';
 import { textQuality } from '../src/rag/retrieval/corpus-index-retriever.js';
 
 // Draws a seeded random sample of provisions from a corpus index, as the
@@ -16,6 +18,9 @@ import { textQuality } from '../src/rag/retrieval/corpus-index-retriever.js';
 // except case law; usable English text; not an arrangement-of-sections page.
 // Candidate sentences state a rule ("shall" or "must") with a number, or
 // define a term ("means"). At most one provision per document.
+//
+// --exclude takes earlier sample files (comma-separated). Provisions they used
+// are dropped before one is drawn, so the new sample is disjoint from them.
 
 const { values } = parseArgs({
   args: process.argv.slice(2).filter((argument) => argument !== '--'),
@@ -24,10 +29,18 @@ const { values } = parseArgs({
     seed: { type: 'string', default: '20260929' },
     'per-area': { type: 'string', default: '12' },
     spares: { type: 'string', default: '6' },
+    exclude: { type: 'string', default: '' },
     out: { type: 'string', default: 'reports/sampled-provisions.json' },
   },
 });
 if (!values.index) throw new Error('--index is required');
+
+const excluded: SampledProvision[] = [];
+for (const path of values.exclude.split(',').filter(Boolean))
+  excluded.push(
+    ...(JSON.parse(await readFile(path, 'utf8')) as { sample: SampledProvision[] }).sample,
+  );
+const isUsed = usedProvisions(excluded);
 
 const AREAS = ['companies', 'llp', 'sebi', 'gst', 'trademarks', 'ibbi', 'rbi-fema', 'income-tax'];
 const perArea = Number(values['per-area']) + Number(values.spares);
@@ -97,8 +110,9 @@ for (const area of AREAS) {
         .split(/(?<=[.;:])\s+(?=\(?[A-Z0-9“"])/u)) {
         const clean = sentence.trim();
         if (clean.length < 80 || clean.length > 360) continue;
-        if (RULE.test(clean) || DEFINITION.test(clean))
-          candidates.push({ chunkId: page.chunk_id, page: page.page_start, sentence: clean });
+        if (!RULE.test(clean) && !DEFINITION.test(clean)) continue;
+        const candidate = { chunkId: page.chunk_id, page: page.page_start, sentence: clean };
+        if (!isUsed({ ...candidate, documentId: document.document_id })) candidates.push(candidate);
       }
     }
     if (candidates.length === 0) continue;
@@ -107,5 +121,9 @@ for (const area of AREAS) {
     taken += 1;
   }
 }
-await writeFile(values.out, `${JSON.stringify({ seed: values.seed, sample }, null, 2)}\n`);
-console.log(`Sampled ${sample.length} provisions`);
+const text = `${JSON.stringify({ seed: values.seed, sample }, null, 2)}\n`;
+await writeFile(values.out, text);
+// Counts and a hash only, so a sample can be reserved without anyone reading it.
+const counts = AREAS.map((area) => `${area} ${sample.filter((item) => item.area === area).length}`);
+console.log(`Sampled ${sample.length} provisions (${counts.join(', ')})`);
+console.log(`sha256 ${createHash('sha256').update(text).digest('hex')}`);

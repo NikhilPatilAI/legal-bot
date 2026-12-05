@@ -13,10 +13,9 @@ General chatbots answer legal questions fluently, but they invent section number
 
 - **Grounded:** retrieval over a corpus of official PDFs (India Code, CBIC, IP India, MCA, SEBI, IBBI, RBI …). The model only sees retrieved passages.
 - **Cited:** every answer lists its sources with title, page and the official URL.
-- **Selective:** each verified answer gets a confidence score; below a threshold tuned on the dev set, the user gets the official sources instead of a possibly wrong answer.
-- **Verified:** a deterministic claim verifier splits the drafted answer into claims and checks each one against the cited text: numbers, negation, "shall/may", section citations and quotations. Contradicted answers are withheld.
-- **Honest about scope:** out-of-area questions (passports, criminal law, foreign law) are declined before any search or model call.
-- **Measured:** random-sample test sets frozen before they are run, a blind verifier benchmark on laws it was never tuned on, and recorded model cost.
+- **Verified:** a deterministic claim verifier splits the drafted answer into claims and checks each one against the cited text: numbers, negation, "shall/may", section citations, quotations and swapped legal terms. Contradicted answers are withheld.
+- **Honest about scope:** foreign law, other fields of law and non-existent sections are declined. Most are declined before any model call; questions with no legal area run one search first.
+- **Measured:** seeded random samples frozen by hash before they are run, questions drafted by a subagent that never saw the code, a blind verifier benchmark on laws it was never tuned on, and recorded model cost.
 
 ## What it looks like
 
@@ -70,21 +69,29 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Results
 
-Every number comes from a file in [`docs/results/`](docs/results); the method is in [docs/EVALUATION.md](docs/EVALUATION.md). The main test sets are **seeded random samples** of provisions from the 5,082-PDF corpus, frozen before they were run. Expected facts were checked verbatim against the source; they are not lawyer-reviewed.
+Every number comes from a file in [`docs/results/`](docs/results); the method and the full tables are in [docs/EVALUATION.md](docs/EVALUATION.md). Test sets are **seeded random samples** of provisions from the 5,082-PDF corpus, frozen before they are run. Expected facts are verbatim in the source; they are not lawyer-reviewed.
 
-| What was measured                                                                                       | Result                                                                                                                                                                                         |
-| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Claim verifier on laws it was never tuned on** (blind, frozen: LLP Act, Trade Marks Act, FEMA, CGST)  | **0.8%** of falsified claims accepted (6/706, 95% CI 0.4–1.8%) · **1.7%** of true claims rejected (6/362)                                                                                      |
-| Claim verifier on the Companies Act (tuning data)                                                       | false acceptance **4.9% → 0.6%**, false rejection **0.8% → 0.4%** (n = 1,022 / 488)                                                                                                            |
-| **New blind random set: 94 questions, final system with Azure OpenAI** (frozen before the run, one run) | **89% precision** (41 of 46 answers fully correct, CI 77–95%; 96% after an audit of the misses). Low-confidence answers are replaced by their sources. 0 timeouts; 15/15 out-of-scope refusals |
-| Confidence threshold chosen on the dev set only (risk-coverage curve)                                   | 0.70: precision 83% → 89% on the blind set, at 49% coverage                                                                                                                                    |
-| Previous blind set, 89 questions, earlier system                                                        | 86% precision (38/44), 13 answers lost to a 30 s timeout; no-model retrieval: right document 61% → 69%                                                                                         |
-| Out-of-scope questions declined (foreign law, other fields, non-existent sections)                      | **15/15** on both random sets, 100% on every multi-Act set; Companies Act set 8/10                                                                                                             |
-| Connected-provision recall, Companies Act (flat → graph expansion)                                      | **0 → 100%**                                                                                                                                                                                   |
-| Hybrid BM25 + embeddings (RRF) vs BM25 on the sample corpus                                             | no gain (13/14 vs 14/14 right document, 10× latency): measured and kept off by default                                                                                                         |
-| Cost with Azure OpenAI                                                                                  | about **₹0.04–0.11 per question** at list price                                                                                                                                                |
+**Held-out-5** (98 answerable questions + 15 out-of-scope, frozen 2026-12-05, each system run once, Azure OpenAI):
 
-Limitations are part of the result. Samples are small (94 and 89 answerable questions), and answering only when confident trades coverage for precision: the final system answers about half of in-scope questions and returns sources for the rest. Random provisions include circulars and forms, so the scores are lower than on hand-picked questions. Most unanswered questions are declined by the legal-area router or held back by the verifier; widening the router (tuned on dev, measured on a new frozen set) is the next step.
+|                                         | main (September system)                   | this version                              |
+| --------------------------------------- | ----------------------------------------- | ----------------------------------------- |
+| **Fully correct over all 98 questions** | 40 (41%)                                  | **57 (58%)**                              |
+| Precision when it answers               | 85% (40 of 47, CI 72–93%) at 48% coverage | 88% (57 of 65, CI 78–94%) at 66% coverage |
+| Out-of-scope questions declined         | 15 of 15                                  | 15 of 15                                  |
+| Latency p50 / p95                       | 3.8 s / 11.4 s                            | 2.7 s / 4.5 s                             |
+
+On the same questions this version is fully correct on 21 that main misses and misses 4 that main gets (exact McNemar p = 0.001). The gain is coverage; precision intervals overlap. It withholds more answers (24 vs 19), some of them correct.
+
+| What else was measured                                                       | Result                                                                                                                               |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Claim verifier on laws it was never tuned on (blind, frozen)                 | falsified claims accepted: 4 of 706 (original kinds), 10 of 121 with one legal term swapped (was 115); true claims rejected 7 of 362 |
+| Router, chosen on a new dev set (dev-4, 70 questions)                        | fully correct 35 → 38; named instruments and a gated whole-index fallback; refusals unchanged                                        |
+| Rerankers (local cross-encoder, Azure embeddings) over BM25's top 50, on dev | not adopted: right document first 69 → 60 and 69 → 59 of 101; cross-encoder about 10× slower                                         |
+| Search speed (dev-3, same results in 93 of 93 searches)                      | p50 2.8 s → 0.6 s, p95 10.5 s → 1.3 s                                                                                                |
+| Confidence threshold                                                         | did not raise precision on 101 dev answers or on held-out-5, so it is off by default                                                 |
+| Previous blind set, held-out-4 (September)                                   | 89% precision (41 of 46) at 49% coverage; 41 of 94 overall. 44 of 46 on a second look with the scorer fix                            |
+
+Limitations are part of the result. Samples are small, so intervals are wide. The verifier is lexical: it catches a swapped term only in near-copies of the source, and it rejects some true synonyms. Router B rests on three dev examples. Questions were drafted by an AI subagent and reviewed by the author, not by a lawyer. A third of in-scope questions still get no answer (9 of 98 declined, 24 withheld), and those replies carry no sources.
 
 ## Quick start
 
@@ -155,7 +162,7 @@ Errors are RFC 9457 problem documents (`application/problem+json`) with a reques
 - **Privacy:** request logs contain method, status and request id, never questions, answers or headers.
 - **Reliability:** answer deadline with cancellation when the client disconnects; `/health` and `/ready` probes; graceful shutdown on SIGTERM; model calls are not retried blindly.
 - **Supply chain:** pinned dependencies and lockfile; non-root, read-only container with a health check.
-- **CI:** typecheck, lint, format, 150 tests, index build from real PDFs, both free evaluations, and a Docker smoke test that asks a real question.
+- **CI:** typecheck, lint, format, 215 tests, index build from real PDFs, both free evaluations, and a Docker smoke test that asks a real question.
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
@@ -174,7 +181,7 @@ src/
 scripts/   ingest, ask, evaluate pipeline, evaluate verifier
 web/       browser UI (no build step)
 data/      sample PDFs, Companies Act sections, amendment history, evaluation sets
-docs/      architecture, evaluation, data, deployment, interview guide, results
+docs/      architecture, decisions, evaluation, data, deployment, results
 ```
 
 ## Disclaimer

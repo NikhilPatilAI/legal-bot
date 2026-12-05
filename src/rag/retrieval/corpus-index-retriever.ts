@@ -11,7 +11,24 @@ import {
   type RagRetriever,
 } from '../rag-service.js';
 import { buildFtsQuery } from './fts-query.js';
-import { inferLegalCategory } from './legal-category.js';
+import { FtsSearch, type IndexRow } from './fts-search.js';
+import { inferLegalCategories, inferLegalCategory } from './legal-category.js';
+import { instrumentFamilies } from './version-family.js';
+
+export interface RetrieverOptions {
+  // How versions are grouped for the newest-version filter: by the title rule
+  // ('title', the default) or as the scorer groups instruments ('instrument').
+  versionFamilies?: 'title' | 'instrument';
+  // Router A0: a question naming an instrument the index holds passes the
+  // legal-area guard (default true; false is the router of main a9eed3a).
+  namedScope?: boolean;
+  // Router A: search every legal area the question matches, not only the first.
+  multiArea?: boolean;
+  // Router B: with no area and no named instrument, search the whole index
+  // when its best BM25 score is at most maxTopScore (negative; lower is better).
+  // On by default at -40, chosen on dev-3 and dev-4; null turns it off.
+  fallback?: { maxTopScore: number } | null;
+}
 
 // Retrieval over the SQLite FTS5 index built by `pnpm ingest` from PDFs.
 //
@@ -29,63 +46,33 @@ import { inferLegalCategory } from './legal-category.js';
 // Citations carry the document title, page and recorded source URL. Only
 // extracted text is served; original PDFs are never opened.
 
-interface Row {
-  chunk_id: string;
-  document_id: string;
-  title: string;
-  authority: string;
-  page_start: number;
-  page_end: number;
-  text: string;
-  effective_date: string | null;
-  final_pdf_url: string | null;
-  official_landing_url: string | null;
-  source_sha256: string;
-  score: number;
-}
+type Row = IndexRow;
 
 export class CorpusIndexRetriever implements RagRetriever {
   private readonly database: DatabaseSync;
-  private readonly statement: ReturnType<DatabaseSync['prepare']>;
-  private readonly scopedStatement: ReturnType<DatabaseSync['prepare']>;
+  private readonly fts: FtsSearch;
   private readonly definitionStatement: ReturnType<DatabaseSync['prepare']>;
   private readonly documents = new Map<string, DocumentVersion>();
   private cachedStatus: RagCorpusStatus | null = null;
 
   private readonly databasePath: string;
+  private readonly namedScope: boolean;
+  private readonly multiArea: boolean;
+  private readonly fallback: { maxTopScore: number } | null;
 
   constructor(
     databasePath: string,
     private readonly indexedAt: string,
+    options: RetrieverOptions = {},
   ) {
+    this.namedScope = options.namedScope ?? true;
+    this.multiArea = options.multiArea ?? false;
+    this.fallback = options.fallback === undefined ? { maxTopScore: -40 } : options.fallback;
     this.databasePath = resolve(databasePath);
     if (!existsSync(this.databasePath))
       throw new Error(`Corpus index not found at ${this.databasePath}; run pnpm ingest`);
     this.database = new DatabaseSync(this.databasePath, { readOnly: true });
-    // BM25 over title (weight 6) and text (weight 1); metadata-only and very
-    // short chunks are pushed down.
-    this.statement = this.database.prepare(`
-      SELECT c.chunk_id, c.document_id, c.title, c.authority, c.page_start, c.page_end, c.text,
-             c.effective_date, c.final_pdf_url, c.official_landing_url, c.source_sha256,
-             bm25(corpus_chunks_fts, 0, 6, 1, 0.5, 0.5, 0.5)
-               + CASE WHEN c.content_kind = 'metadata_only' THEN 20 WHEN length(c.text) < 120 THEN 20 WHEN length(c.text) < 300 THEN 8 ELSE 0 END AS score
-      FROM corpus_chunks_fts
-      JOIN corpus_chunks c ON c.chunk_id = corpus_chunks_fts.chunk_id
-      WHERE corpus_chunks_fts MATCH ? AND (? IS NULL OR c.legal_category = ?)
-      ORDER BY score
-      LIMIT ?
-    `);
-    this.scopedStatement = this.database.prepare(`
-      SELECT c.chunk_id, c.document_id, c.title, c.authority, c.page_start, c.page_end, c.text,
-             c.effective_date, c.final_pdf_url, c.official_landing_url, c.source_sha256,
-             bm25(corpus_chunks_fts, 0, 6, 1, 0.5, 0.5, 0.5)
-               + CASE WHEN c.content_kind = 'metadata_only' THEN 20 WHEN length(c.text) < 120 THEN 20 WHEN length(c.text) < 300 THEN 8 ELSE 0 END AS score
-      FROM corpus_chunks_fts
-      JOIN corpus_chunks c ON c.chunk_id = corpus_chunks_fts.chunk_id
-      WHERE corpus_chunks_fts MATCH ? AND c.document_id IN (SELECT value FROM json_each(?))
-      ORDER BY score
-      LIMIT ?
-    `);
+    this.fts = new FtsSearch(this.database);
     this.definitionStatement = this.database.prepare(`
       SELECT c.chunk_id, c.document_id, c.title, c.authority, c.page_start, c.page_end, c.text,
              c.effective_date, c.final_pdf_url, c.official_landing_url, c.source_sha256, 0 AS score
@@ -95,10 +82,13 @@ export class CorpusIndexRetriever implements RagRetriever {
       ORDER BY c.page_start
       LIMIT 40
     `);
+    const titles = new Map<string, string>();
     for (const row of this.database
       .prepare('SELECT document_id, title, relative_file_path FROM corpus_documents')
-      .all() as Array<{ document_id: string; title: string; relative_file_path: string }>)
+      .all() as Array<{ document_id: string; title: string; relative_file_path: string }>) {
       this.documents.set(row.document_id, documentVersion(row.title, row.relative_file_path));
+      titles.set(row.document_id, row.title);
+    }
     // Titles taken from file names often omit the Act's year ("CGST-Act-
     // Updated-31082021"). Such a family joins the dated family of the same
     // name only when exactly one year exists, so for example the Income-tax
@@ -111,7 +101,15 @@ export class CorpusIndexRetriever implements RagRetriever {
     for (const version of this.documents.values()) {
       const only = years.get(version.family);
       if (only?.size === 1) version.family = `${version.family} ${[...only][0]!}`;
+      version.versionGroup = version.family;
     }
+    // Optionally, versions are grouped as the scorer groups them, so for
+    // example every consolidation of the CGST Rules counts as one instrument.
+    if (options.versionFamilies === 'instrument')
+      for (const [documentId, family] of instrumentFamilies(
+        [...this.documents.keys()].map((id) => ({ documentId: id, title: titles.get(id)! })),
+      ))
+        this.documents.get(documentId)!.versionGroup = family;
   }
 
   async status(): Promise<RagCorpusStatus> {
@@ -153,6 +151,7 @@ export class CorpusIndexRetriever implements RagRetriever {
         highWaterMark: 4 * 1024 * 1024,
       }))
         void chunk;
+      this.fts.rowsByDocument();
     } catch {
       // Warm-up is best effort.
     }
@@ -161,18 +160,33 @@ export class CorpusIndexRetriever implements RagRetriever {
 
   async search(input: RagQueryInput, signal?: AbortSignal): Promise<RagEvidence[]> {
     signal?.throwIfAborted();
-    const inferred = inferLegalCategory(input.question);
+    // Router A searches every legal area the question matches; otherwise only
+    // the first match in the keyword list is used.
+    const areas = this.multiArea
+      ? inferLegalCategories(input.question)
+      : [inferLegalCategory(input.question)].filter((area) => area !== undefined);
+    // Named-instrument routing: when the question names an Act, Rules,
+    // Regulations or Code that exists in the corpus as its own document, that
+    // instrument's pages are searched first and may fill up to half the
+    // budget. Circulars whose titles merely mention the Act do not match.
+    const named = this.namedInstrumentDocuments(instrumentNames(input.question));
     // Out-of-area guard: with no category chosen, a question that matches none
     // of the corpus's legal areas (for example passports or labour law) gets
     // no evidence, so the service abstains instead of answering from loosely
-    // related documents.
-    if (input.legalCategory === 'all' && inferred === undefined) return [];
-    const category =
-      input.legalCategory === 'all'
-        ? (inferred ?? null)
-        : input.legalCategory === 'corporate'
-          ? 'companies'
-          : input.legalCategory;
+    // related documents. Naming an instrument the index holds is enough to pass:
+    // its title places the question in that instrument's legal area.
+    const inScope =
+      named.length > 0 || !this.namedScope
+        ? named
+        : this.namedInstrumentDocuments(instrumentNames(input.question, { parentheses: true }));
+    let categories: string[] | null;
+    if (input.legalCategory !== 'all')
+      categories = [input.legalCategory === 'corporate' ? 'companies' : input.legalCategory];
+    else if (areas.length > 0) categories = areas;
+    else if (inScope.length > 0)
+      categories = [this.categoryOf(inScope[0]!)].filter((area) => area !== null);
+    else if (this.fallback && this.strongWholeIndexMatch(input.question)) categories = null;
+    else return [];
     const limit = input.resultLimit;
     // Over-fetch so unusable chunks (Hindi-dominant text for an English
     // question, legacy-font garbling, near-empty pages) and superseded
@@ -188,11 +202,6 @@ export class CorpusIndexRetriever implements RagRetriever {
       candidates.push(row);
     };
 
-    // Named-instrument routing: when the question names an Act, Rules,
-    // Regulations or Code that exists in the corpus as its own document, that
-    // instrument's pages are searched first and may fill up to half the
-    // budget. Circulars whose titles merely mention the Act do not match.
-    const named = this.namedInstrumentDocuments(input.question);
     // Definition questions ("Who is a taxable person under the CGST Act?")
     // need the page that defines the term, which keyword ranking misses when
     // every page of the Act uses the term. Pages of the named instrument that
@@ -210,22 +219,17 @@ export class CorpusIndexRetriever implements RagRetriever {
         if (pattern.test(row.text.normalize('NFKC'))) add(row);
     }
     if (named.length > 0)
-      for (const operator of ['AND', 'OR'] as const)
-        for (const row of this.scopedStatement.all(
-          buildFtsQuery(input.question, operator),
-          JSON.stringify(named),
-          pool,
-        ) as unknown as Row[])
+      for (const operator of ['AND', 'OR'] as const) {
+        for (const row of this.fts.scoped(buildFtsQuery(input.question, operator), named, pool))
           add(row);
+        await letOthersRun(signal);
+      }
     const routed = candidates.length;
-    for (const operator of ['AND', 'OR'] as const)
-      for (const row of this.statement.all(
-        buildFtsQuery(input.question, operator),
-        category,
-        category,
-        pool,
-      ) as unknown as Row[])
+    for (const operator of ['AND', 'OR'] as const) {
+      for (const row of this.fts.general(buildFtsQuery(input.question, operator), categories, pool))
         add(row);
+      await letOthersRun(signal);
+    }
 
     // Version preference: when several dated versions of one instrument are
     // candidates (for example CGST Act consolidations of 2020, 2021 and
@@ -234,13 +238,17 @@ export class CorpusIndexRetriever implements RagRetriever {
     for (const row of candidates) {
       const version = this.documents.get(row.document_id);
       if (!version?.date) continue;
-      const best = newest.get(version.family);
+      const group = version.versionGroup ?? version.family;
+      const best = newest.get(group);
       if (!best || version.date > best.date)
-        newest.set(version.family, { date: version.date, documentId: row.document_id });
+        newest.set(group, { date: version.date, documentId: row.document_id });
     }
     const isCurrent = (row: Row) => {
       const version = this.documents.get(row.document_id);
-      return !version?.date || newest.get(version.family)?.documentId === row.document_id;
+      return (
+        !version?.date ||
+        newest.get(version.versionGroup ?? version.family)?.documentId === row.document_id
+      );
     };
     // Inside a named instrument every page repeats the instrument's own words,
     // so keyword ranking alone favours arbitrary pages. Pages whose section
@@ -295,10 +303,9 @@ export class CorpusIndexRetriever implements RagRetriever {
     });
   }
 
-  // Documents whose own title is the instrument the question names (after
-  // removing version dates), newest version first.
-  private namedInstrumentDocuments(question: string): string[] {
-    const names = instrumentNames(question);
+  // Documents whose own title is one of the named instruments (after removing
+  // version dates), newest version first.
+  private namedInstrumentDocuments(names: readonly string[]): string[] {
     if (names.length === 0) return [];
     const matches: Array<{ documentId: string; date: number }> = [];
     for (const [documentId, version] of this.documents)
@@ -314,9 +321,30 @@ export class CorpusIndexRetriever implements RagRetriever {
     return matches.sort((left, right) => right.date - left.date).map((item) => item.documentId);
   }
 
+  // Router B's gate: the best BM25 match in the whole index must be at least
+  // this strong (scores are negative; lower is better).
+  private strongWholeIndexMatch(question: string): boolean {
+    const top = this.fts.general(buildFtsQuery(question, 'OR'), null, 1)[0];
+    return top !== undefined && top.score <= this.fallback!.maxTopScore;
+  }
+
+  private categoryOf(documentId: string): string | null {
+    const row = this.database
+      .prepare('SELECT legal_category FROM corpus_chunks WHERE document_id = ? LIMIT 1')
+      .get(documentId) as { legal_category: string } | undefined;
+    return row?.legal_category ?? null;
+  }
+
   close(): void {
     this.database.close();
   }
+}
+
+// SQLite calls block the process. Between them, pending timers, aborts and other
+// requests get a turn, so one search cannot hold everything for its full length.
+async function letOthersRun(signal?: AbortSignal): Promise<void> {
+  await new Promise<void>((resume) => setImmediate(resume));
+  signal?.throwIfAborted();
 }
 
 const HEADING_STOP_WORDS = new Set([
@@ -376,6 +404,8 @@ interface DocumentVersion {
   family: string;
   // Version date as yyyymmdd when the title or file name states one.
   date: number | null;
+  // Group used by the newest-version filter (set by the retriever).
+  versionGroup?: string;
 }
 
 const MONTHS: Record<string, number> = {
@@ -483,10 +513,18 @@ const INSTRUMENT_ABBREVIATIONS: ReadonlyArray<readonly [RegExp, string]> = [
 
 // Instrument names a question mentions, such as "Limited Liability Partnership
 // Act, 2008" or "CGST Act", normalized like titles (with and without year).
-export function instrumentNames(question: string): string[] {
+export function instrumentNames(
+  question: string,
+  options: { parentheses?: boolean } = {},
+): string[] {
   const names = new Set<string>();
-  const pattern =
-    /((?:[A-Z][A-Za-z-]*\s+)(?:(?:[A-Z][A-Za-z-]*|of|and|for|the)\s+)*?(?:Act|Rules|Regulations|Code))(?:,?\s*((?:19|20)\d{2}))?/gu;
+  // With `parentheses`, names that put part of the title in parentheses, as
+  // official titles do ("Companies (Share Capital and Debentures) Rules, 2014"),
+  // are read too. That reading decides scope only: on dev-3, using it for
+  // ranking changed 5 answers and lost 2 correct ones (docs/EVALUATION.md).
+  const pattern = options.parentheses
+    ? /((?:[A-Z][A-Za-z-]*\s+)(?:(?:[A-Z][A-Za-z-]*|of|and|for|the|\([^()]{1,120}\))\s+)*?(?:Act|Rules|Regulations|Code))(?:,?\s*((?:19|20)\d{2}))?/gu
+    : /((?:[A-Z][A-Za-z-]*\s+)(?:(?:[A-Z][A-Za-z-]*|of|and|for|the)\s+)*?(?:Act|Rules|Regulations|Code))(?:,?\s*((?:19|20)\d{2}))?/gu;
   // Users write "NCLT Rules" or "LODR Regulations"; titles spell them out.
   // Both the question as written and with standard abbreviations expanded are
   // matched.

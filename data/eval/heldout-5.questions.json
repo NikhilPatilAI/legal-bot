@@ -1,0 +1,852 @@
+{
+  "note": "Held-out-5 test set: questions for scripts/sample-provisions.ts --seed 20261201 --per-area 18 --spares 12 (excluding dev-3, held-out-3 and held-out-4). Drafted on 2026-12-05 by an AI subagent that did not see the system's code or results. Selection: the first 18 eligible provisions per area in sample order, after exclusion rules E1-E4.",
+  "exclusionRules": {
+    "E1": "the sentence is itself an amendment instruction (substituted, inserted, omitted, rescinded) or the commencement of an amendment",
+    "E2": "the sentence is cut by footnote text or garbled",
+    "E3": "the sentence cannot stand alone as a question (table or form fragment, refers to 'abovementioned', 'these', 'this rule' or similar without context)",
+    "E4": "it duplicates an already selected provision (another version of the same rule)"
+  },
+  "excluded": {
+    "7": "E3 form fragment (attachments list of a charge modification form)",
+    "8": "E2 garbled Hindi gazette header at the start",
+    "11": "E3 'these rules' not identified (title is only a file name)",
+    "13": "E1 form substitution instruction",
+    "15": "E3 form declaration fragment",
+    "21": "E3 the answer is in a 'table given below'",
+    "23": "E3 'such application' and 'such appointment' have no antecedent",
+    "25": "E2 cut by an omission marker ('9 [***]')",
+    "29": "E2 cut off mid-sentence and runs into page footer text ('IndiaCode')",
+    "30": "E2 garbled: page header and the subject of the sentence cut off",
+    "32": "E1 substitution instruction",
+    "34": "E1 substitution instruction",
+    "35": "E3 penalty for default under 'this section', which is not identified",
+    "36": "E2 cut: starts mid-clause after a page header; table fragment",
+    "38": "E3 'The balance' has no antecedent",
+    "42": "E3 'The information' is not identified",
+    "47": "E3 'one more officer' and 'the cheques' have no context",
+    "50": "E3 refers to clause 3(g) of an unidentified circular and 'such investee company'",
+    "54": "E2 cut by footnote text ('15 SEBI Circular No.')",
+    "58": "E2 garbled form/message-format fragment",
+    "60": "E3 'Such proposal' has no antecedent",
+    "66": "E2 cut by footnote text ('228 Substituted vide Notf No.')",
+    "68": "E3 form/table instruction (GSTR annual return table example)",
+    "75": "E2 cut by footnote text ('1 These word were substituted')",
+    "77": "E3 'the intimation under sub-rule (5)' is not identified",
+    "78": "E2 garbled formula fragment",
+    "82": "E4 same 'basic fare' explanation as #73 (another version of the rule)",
+    "84": "E3 'The Committee' is not identified",
+    "88": "E2 cut: starts mid-sentence ('106 shall, before ...')",
+    "91": "E3 form declaration fragment",
+    "94": "E4 identical to #93 (another version of the same rule; also past the gst quota)",
+    "95": "E4 identical to #85 (same interest provision in another copy of the ITC rules)",
+    "97": "E3 form fragment",
+    "99": "E2 truncated: the subject of the sentence is cut off",
+    "100": "E3 flowchart/table fragment ('If answer is in the affirmative', numbered cells)",
+    "103": "E3 'recommendation of the committee under sub-regulations (1) and (2)' is not identified",
+    "121": "E4 same panel-invitation provision as #104 (2020 version of the guidelines)",
+    "129": "E2 cut by footnote text ('68 Substituted by Notification No.')",
+    "139": "E1 substitution instruction",
+    "143": "E1 substitution instruction",
+    "147": "E3 refers to '2.1.2.i above'",
+    "149": "E3 meaning given only 'for the purposes of this rule', which is not identified",
+    "150": "E2 truncated: the limit ('400 percent') is cut off before its base",
+    "155": "E1 substitution instruction",
+    "158": "E3 'Thereafter, SBRT entity' depends on preceding text",
+    "159": "E1 insertion instruction",
+    "162": "E3 the approval 'under sub-rule (2)' and its rule are not identified",
+    "163": "E1 substitution instruction (Finance Act, 2026 amending section 352)"
+  },
+  "overCap": "companies: 26, 27, 28; sebi: 62, 63, 64, 65; gst: 93; ibbi: 120, 122, 123, 124, 125, 126, 127, 128; rbi-fema: 153, 154, 156, 157",
+  "answerable": [
+    {
+      "index": 0,
+      "question": "Under the NCLAT Rules, 2016, within how many days must the applicant or petitioner take steps to serve the notice afresh?",
+      "facts": [
+        "seven days"
+      ]
+    },
+    {
+      "index": 1,
+      "question": "When a company receives a nomination form from a securities holder, when must the corresponding entry be made in the register of securities holders?",
+      "facts": [
+        "forthwith"
+      ]
+    },
+    {
+      "index": 2,
+      "question": "In the Companies (Transfer of Pending Proceedings) Rules, 2016, what does 'Code' mean?",
+      "facts": [
+        "Insolvency and Bankruptcy Code, 2016"
+      ]
+    },
+    {
+      "index": 3,
+      "question": "From what date did the Companies (Creation and Maintenance of data bank of Independent Directors) Rules, 2019 come into force, apart from rules 2 and 5?",
+      "facts": [
+        "December, 2019"
+      ]
+    },
+    {
+      "index": 4,
+      "question": "Under the Companies (Registered Valuers and Valuation) Rules, 2017, within how many days of receiving the applicant's explanation must the authority communicate its decision?",
+      "facts": [
+        "thirty days"
+      ]
+    },
+    {
+      "index": 5,
+      "question": "Is there a ceiling on the total additional fees payable for registering a company with a very large nominal capital?",
+      "facts": [
+        "two crore and fifty lakh"
+      ]
+    },
+    {
+      "index": 6,
+      "question": "Under the Companies (Removal of Names of Companies from the Register of Companies) Rules, how must a director without a registered digital signature certificate sign the form, and with which form is it attached?",
+      "facts": [
+        "signed manually",
+        "Form STK 2"
+      ]
+    },
+    {
+      "index": 9,
+      "question": "Under the Companies (Acceptance of Deposits) Rules, 2014, what must a company do before it issues a circular or advertisement inviting secured deposits?",
+      "facts": [
+        "appointed one or more trustees for depositors"
+      ]
+    },
+    {
+      "index": 10,
+      "question": "Under the NCLT (Procedure for Reduction of Share Capital of Company) Rules, 2016, within how long after the objection period expires must the company submit the representations and objections received to the Tribunal?",
+      "facts": [
+        "seven days"
+      ]
+    },
+    {
+      "index": 12,
+      "question": "When a company files Form PAS-3, what list must be attached to it and who must certify that list?",
+      "facts": [
+        "list of allottees",
+        "certified by the signatory"
+      ]
+    },
+    {
+      "index": 14,
+      "question": "Under the Indian Insurance Companies (Foreign Investment) Rules, 2015, under which route are foreign direct investment proposals allowed, and subject to what?",
+      "facts": [
+        "automatic route",
+        "verification by the Authority"
+      ]
+    },
+    {
+      "index": 16,
+      "question": "Who is eligible to incorporate a One Person Company or to be the nominee for its sole member?",
+      "facts": [
+        "natural person",
+        "Indian citizen and resident in India"
+      ]
+    },
+    {
+      "index": 17,
+      "question": "Under the Companies (Compromises, Arrangements and Amalgamations) Rules, 2016, how long before the hearing of the petition must notice of the hearing be advertised?",
+      "facts": [
+        "ten days"
+      ]
+    },
+    {
+      "index": 18,
+      "question": "How does the Companies Act, 2013 define 'recognised stock exchange'?",
+      "facts": [
+        "Securities Contracts (Regulation) Act, 1956"
+      ]
+    },
+    {
+      "index": 19,
+      "question": "Under the NCLT Rules, 2016, in which form and with what fee must a company file the Tribunal's certified order with the Registrar of Companies?",
+      "facts": [
+        "form INC-28",
+        "Rupees five hundred"
+      ]
+    },
+    {
+      "index": 20,
+      "question": "Before deciding whether registration should be granted on an advertised application under the company rules, objections received within how many days of publication must the Registrar consider?",
+      "facts": [
+        "thirty days"
+      ]
+    },
+    {
+      "index": 22,
+      "question": "Under the Companies (Management and Administration) Rules, 2014, how many days before the meeting must the notice be published, and which days are left out of the count?",
+      "facts": [
+        "seven days",
+        "exclusive of the day of publication"
+      ]
+    },
+    {
+      "index": 24,
+      "question": "Under the Accounting Standards in the Companies (Accounting Standards) Rules, 2021, if an enterprise's internal segments are not along product/service or geographical lines, what should it consider rather than construct segments solely for external reporting?",
+      "facts": [
+        "next lower level of internal segmentation"
+      ]
+    },
+    {
+      "index": 31,
+      "question": "Under the LLP winding up rules, 2010, if the creditors do not approve the LLP Liquidator appointed by the partners, by what majority do the creditors appoint another one?",
+      "facts": [
+        "two-thirds of the creditors in value"
+      ]
+    },
+    {
+      "index": 33,
+      "question": "Under the LLP Rules, 2009, in which form does the Registrar issue the certificate of registration when an unlisted public company converts into a limited liability partnership?",
+      "facts": [
+        "Form 19"
+      ]
+    },
+    {
+      "index": 37,
+      "question": "Under the SEBI (Debenture Trustees) Regulations, 1993, what is the minimum networth for the capital adequacy requirement?",
+      "facts": [
+        "one crore rupees"
+      ]
+    },
+    {
+      "index": 39,
+      "question": "Under the SEBI (Research Analysts) Regulations, 2014, how often must a research analyst get a compliance audit done, and by members of which institutes?",
+      "facts": [
+        "annual audit",
+        "Institute of Chartered Accountants of India"
+      ]
+    },
+    {
+      "index": 40,
+      "question": "How often must the performance review of commodity derivatives contracts be carried out, and by when must it be disclosed?",
+      "facts": [
+        "annual basis",
+        "30 th June"
+      ]
+    },
+    {
+      "index": 41,
+      "question": "How much advance notice must trade participants get of a decision to advance the expiry of a running commodity derivatives contract?",
+      "facts": [
+        "10 days"
+      ]
+    },
+    {
+      "index": 43,
+      "question": "With what lag were the ODI/PN transaction reports for December 2011 to April 2012 to be submitted to SEBI?",
+      "facts": [
+        "six months lag"
+      ]
+    },
+    {
+      "index": 44,
+      "question": "Under the SEBI (Vault Managers) Regulations, 2021, will SEBI consider an application under regulation 3 if the applicant does not meet the requirements of regulation 4?",
+      "facts": [
+        "shall not consider"
+      ]
+    },
+    {
+      "index": 45,
+      "question": "By when must SEBI's framework for net settlement of funds for FPI transactions in the cash market be implemented?",
+      "facts": [
+        "December 31, 2026"
+      ]
+    },
+    {
+      "index": 46,
+      "question": "By when were stock exchanges and depositories required to map clients' existing UCCs with their demat accounts?",
+      "facts": [
+        "December 31, 2019"
+      ]
+    },
+    {
+      "index": 48,
+      "question": "Under SEBI's AML/CFT guidelines for securities market intermediaries, whose record-keeping requirements must registered intermediaries comply with?",
+      "facts": [
+        "SEBI Act, 1992",
+        "PMLA"
+      ]
+    },
+    {
+      "index": 49,
+      "question": "Under SEBI's interpretative circular on regulation 5 of the 1997 Takeover Regulations, beyond what level may the acquirer's shareholding, together with persons acting in concert, not increase after the acquisition?",
+      "facts": [
+        "seventy five per cent"
+      ]
+    },
+    {
+      "index": 51,
+      "question": "Within what time were stock exchanges to complete the review of commodity derivatives delivery centres for Financial Year 2019-20?",
+      "facts": [
+        "3 months"
+      ]
+    },
+    {
+      "index": 52,
+      "question": "What must stock exchanges and clearing corporations have in place with an outsourcing service provider?",
+      "facts": [
+        "legally binding written contract"
+      ]
+    },
+    {
+      "index": 53,
+      "question": "Which position limits apply to domestic institutional investors in currency derivatives contracts, and on what condition?",
+      "facts": [
+        "para 12.(a)",
+        "permitted by their respective sectoral regulators"
+      ]
+    },
+    {
+      "index": 55,
+      "question": "In what format must OTC trades in non-convertible securities be reported?",
+      "facts": [
+        "uniform format"
+      ]
+    },
+    {
+      "index": 56,
+      "question": "Under SEBI LODR, what is the quorum for a meeting of the nomination and remuneration committee?",
+      "facts": [
+        "two members or one third",
+        "at least one independent director"
+      ]
+    },
+    {
+      "index": 57,
+      "question": "Under the draft Securities Transaction Tax Rules, 2004, by when must the return of taxable securities transactions for a financial year be furnished?",
+      "facts": [
+        "30 th June"
+      ]
+    },
+    {
+      "index": 59,
+      "question": "From when does SEBI's circular on review, appeal or waiver of penalty requests arising from Member Committee actions apply?",
+      "facts": [
+        "45 th day of issuance"
+      ]
+    },
+    {
+      "index": 61,
+      "question": "For how long must SEBI-registered intermediaries preserve records of transactions reported to the Director, FIU-IND?",
+      "facts": [
+        "five years"
+      ]
+    },
+    {
+      "index": 67,
+      "question": "Under the GST invoice rules, within what time must an insurer, banking company or financial institution issue the invoice for a supply of services?",
+      "facts": [
+        "forty five days"
+      ]
+    },
+    {
+      "index": 69,
+      "question": "In the CGST Rules forms, which provision gives 'appointed representative in India' its meaning?",
+      "facts": [
+        "section 14 of Integrated Goods and Services Tax Act, 2017"
+      ]
+    },
+    {
+      "index": 70,
+      "question": "Under the CGST Act, at what rate and for what period must a person pay interest on an amount he collected that is payable to the Government?",
+      "facts": [
+        "section 50",
+        "from the date such amount was collected"
+      ]
+    },
+    {
+      "index": 71,
+      "question": "Under the Maharashtra Goods and Services Tax Act, 2017, which provision is the 'electronic credit ledger' referred to in?",
+      "facts": [
+        "sub-section (2) of section 49"
+      ]
+    },
+    {
+      "index": 72,
+      "question": "Under the CGST Act, within how many days of detention or seizure must the transporter or owner pay the tax and penalty, and under which section do proceedings follow if they do not?",
+      "facts": [
+        "fourteen days",
+        "section 130"
+      ]
+    },
+    {
+      "index": 73,
+      "question": "Under the GST valuation rules, what does 'basic fare' mean for an air travel agent?",
+      "facts": [
+        "commission is normally paid"
+      ]
+    },
+    {
+      "index": 74,
+      "question": "Under the Tamil Nadu Goods and Services Tax Act, 2017, how long before the time limit for issuing the order must the proper officer issue the notice?",
+      "facts": [
+        "six months"
+      ]
+    },
+    {
+      "index": 76,
+      "question": "In the GST annual return instructions, where must details be given of ITC reversed in FY 2017-18 under the second proviso to section 16(2) but reclaimed in FY 2018-19?",
+      "facts": [
+        "annual return for FY 2018-19"
+      ]
+    },
+    {
+      "index": 79,
+      "question": "According to the guidelines on recovery under section 79 of the CGST Act, what does 'self-assessed tax' in section 75(12) include, and from when?",
+      "facts": [
+        "tax payable in respect of outward supplies",
+        "01.01.2022"
+      ]
+    },
+    {
+      "index": 80,
+      "question": "How does a person enrolled under the GST accounts and records rules amend the details furnished in FORM GST ENR-01?",
+      "facts": [
+        "electronically on the Common Portal",
+        "Facilitation Centre"
+      ]
+    },
+    {
+      "index": 81,
+      "question": "Under the CGST Rules, if a discrepancy is not rectified, to what is the discrepancy amount added and in which return?",
+      "facts": [
+        "output tax liability of the recipient",
+        "FORM GSTR-3"
+      ]
+    },
+    {
+      "index": 83,
+      "question": "Under the CGST Rules, which form does a registered person use to apply for separate registration for a place of business?",
+      "facts": [
+        "FORM GST REG-01"
+      ]
+    },
+    {
+      "index": 85,
+      "question": "Under the Karnataka Goods and Services Tax Rules, 2017, where credit is added to output tax liability under sub-rule (2), from when does interest run, and at what rate?",
+      "facts": [
+        "date of availing credit",
+        "subsection (1) of section 50"
+      ]
+    },
+    {
+      "index": 86,
+      "question": "For how long is the unique number generated for an e-way bill valid for updating Part B of FORM GST EWB-01?",
+      "facts": [
+        "72 hours"
+      ]
+    },
+    {
+      "index": 87,
+      "question": "Under the Finance Act, 2020, at what rate must an authorised dealer collect tax on a remittance for education funded by a loan from a financial institution, and above what amount?",
+      "facts": [
+        "one half per cent",
+        "seven lakh rupees"
+      ]
+    },
+    {
+      "index": 89,
+      "question": "Under the CGST Rules, 2017, within how many days of filing an appeal must a certified copy of the decision appealed against be submitted?",
+      "facts": [
+        "seven days"
+      ]
+    },
+    {
+      "index": 90,
+      "question": "Under the GST anti-profiteering rules, when does the Authority cease to exist?",
+      "facts": [
+        "two years"
+      ]
+    },
+    {
+      "index": 92,
+      "question": "If a GST refund claimed by debiting the electronic credit ledger is rejected, how is the debited amount restored and in which form is the order made?",
+      "facts": [
+        "re-credited to the electronic credit ledger",
+        "FORM GST PMT-03"
+      ]
+    },
+    {
+      "index": 96,
+      "question": "Under the Trade Marks Rules, 2002, in which form and within what period must notice of opposition to a proposed amendment be given?",
+      "facts": [
+        "Form TM- 41",
+        "three months"
+      ]
+    },
+    {
+      "index": 98,
+      "question": "According to the draft Manual of Trade Marks Practice and Procedure, on which form is a request for correction or amendment made?",
+      "facts": [
+        "form 16"
+      ]
+    },
+    {
+      "index": 101,
+      "question": "Under the CIRP Regulations, what vote of the committee of creditors is needed to approve a sale of assets?",
+      "facts": [
+        "sixty -six per cent"
+      ]
+    },
+    {
+      "index": 102,
+      "question": "Under the IBBI (Insolvency Professional Agencies) Regulations, 2016, within how many days of receiving the applicant's explanation must the Board communicate its decision?",
+      "facts": [
+        "thirty days"
+      ]
+    },
+    {
+      "index": 104,
+      "question": "Under IBBI's 2022 guidelines on insolvency professionals acting as IRPs, liquidators and RPs, by when did the Board invite expressions of interest for the panel for July 1, 2022 to December 31, 2022?",
+      "facts": [
+        "June 8, 2022"
+      ]
+    },
+    {
+      "index": 105,
+      "question": "Under the IBBI (Pre-Packaged Insolvency Resolution Process) Regulations, 2021, when is a meeting of the committee quorate?",
+      "facts": [
+        "thirty three percent"
+      ]
+    },
+    {
+      "index": 106,
+      "question": "Under the IBBI (Pre-Packaged Insolvency Resolution Process) Regulations, 2021, how much notice must be given to convene a meeting of the committee?",
+      "facts": [
+        "three days"
+      ]
+    },
+    {
+      "index": 107,
+      "question": "Under the Insolvency and Bankruptcy Code, within how many days of the application must the resolution professional accept or reject objections?",
+      "facts": [
+        "ten days"
+      ]
+    },
+    {
+      "index": 108,
+      "question": "Under the IBBI (Inspection and Investigation) Regulations, 2017, when does an interim order lapse?",
+      "facts": [
+        "ninety days"
+      ]
+    },
+    {
+      "index": 109,
+      "question": "Under the IBBI model bye-laws for insolvency professional agencies, how early can an application to renew an authorisation for assignment be made?",
+      "facts": [
+        "ninety days"
+      ]
+    },
+    {
+      "index": 110,
+      "question": "Under the Insolvency and Bankruptcy Code, which committee does the Board constitute to consider the reports of the investigating authority?",
+      "facts": [
+        "disciplinary committee"
+      ]
+    },
+    {
+      "index": 111,
+      "question": "According to IBBI's circular on liquidators' fee under regulation 4(2)(b), what does 'amount realised' mean?",
+      "facts": [
+        "asset changes form"
+      ]
+    },
+    {
+      "index": 112,
+      "question": "Under the Insolvency and Bankruptcy Code, in accordance with which sections must the meeting of the creditors be conducted?",
+      "facts": [
+        "sections 109,110 and 111"
+      ]
+    },
+    {
+      "index": 113,
+      "question": "Under IBBI's technical standards for information utilities, how much notice must users get of a change in an IU's fee structure?",
+      "facts": [
+        "3 months"
+      ]
+    },
+    {
+      "index": 114,
+      "question": "Under the IBBI (Liquidation Process) Regulations, 2016, which regulation applies mutatis mutandis to registered valuers appointed for valuation?",
+      "facts": [
+        "Regulation 7"
+      ]
+    },
+    {
+      "index": 115,
+      "question": "Under the IBBI regulations for personal guarantors to corporate debtors, within how many days must the resolution professional give the guarantor and creditors copies of documents filed with the Adjudicating Authority?",
+      "facts": [
+        "three days"
+      ]
+    },
+    {
+      "index": 116,
+      "question": "Under the CIRP Regulations, what is the cap on the book value of assets sold during the corporate insolvency resolution process period?",
+      "facts": [
+        "ten percent of the total claims"
+      ]
+    },
+    {
+      "index": 117,
+      "question": "Under the IBBI fast track insolvency resolution regulations, when must the interim resolution professional or resolution professional revise the amount of claims admitted?",
+      "facts": [
+        "additional information warranting such revision"
+      ]
+    },
+    {
+      "index": 118,
+      "question": "Under the IBBI (Liquidation Process) Regulations, how is a person affected by a disclaimer treated?",
+      "facts": [
+        "deemed to be a creditor",
+        "section 53(1)(f)"
+      ]
+    },
+    {
+      "index": 119,
+      "question": "Under the CIRP Regulations, to which creditors must the interim resolution professional send a copy of the public announcement, and by what means?",
+      "facts": [
+        "last available books of accounts",
+        "post or electronic means"
+      ]
+    },
+    {
+      "index": 130,
+      "question": "Under the Foreign Exchange Management (Authorised Persons) Regulations, 2026, which outsourcing directions must a non-bank authorised dealer follow?",
+      "facts": [
+        "Managing Risks on Outsourcing"
+      ]
+    },
+    {
+      "index": 131,
+      "question": "Under the RBI Act, 1934, what is the minimum value of foreign exchange a person is entitled to demand to buy or sell?",
+      "facts": [
+        "two lakhs of rupees"
+      ]
+    },
+    {
+      "index": 132,
+      "question": "Within how many days must Form FCTRS be filed?",
+      "facts": [
+        "sixty days"
+      ]
+    },
+    {
+      "index": 133,
+      "question": "Can a person resident in India continue to hold an asset abroad that was declared under section 59 of the Black Money Act?",
+      "facts": [
+        "general or special permission of Reserve Bank"
+      ]
+    },
+    {
+      "index": 134,
+      "question": "Under the Government Securities Regulations, 2007, who decides whether a mutilated or defaced security is treated as needing a duplicate or a renewal?",
+      "facts": [
+        "option of the Bank"
+      ]
+    },
+    {
+      "index": 135,
+      "question": "Under the FEMA regulations on foreign currency accounts by a person resident in India, within what period must balances in the account be repatriated?",
+      "facts": [
+        "Foreign Exchange Management (Export of Goods and Services) Regulations, 2015",
+        "realization of export proceeds"
+      ]
+    },
+    {
+      "index": 136,
+      "question": "Under the Foreign Exchange Management (Export of Goods and Services) Regulations, 2015, within how many days must export documents be submitted to the authorised dealer?",
+      "facts": [
+        "21 days"
+      ]
+    },
+    {
+      "index": 137,
+      "question": "Under the Foreign Exchange Management (Authorised Persons) Regulations, 2026, which provision of the Act must an authorised person comply with while dealing in foreign exchange through an FxC or franchisee?",
+      "facts": [
+        "sub-section (5) of section 10"
+      ]
+    },
+    {
+      "index": 138,
+      "question": "Under the Foreign Exchange Management (Debt Instruments) Regulations, 2019, out of which funds must persons resident outside India pay for purchases under sub-paragraph (E) of paragraph 1 of the Schedule?",
+      "facts": [
+        "rupee account",
+        "Foreign Exchange Management (Deposit) Regulations, 2016"
+      ]
+    },
+    {
+      "index": 140,
+      "question": "Within how many days of issuing ESOPs to non-resident employees or directors must an Indian company file Form ESOP?",
+      "facts": [
+        "30 days"
+      ]
+    },
+    {
+      "index": 141,
+      "question": "How early must an FFMC or non-bank AD Category-II apply to renew its money-changing licence?",
+      "facts": [
+        "two months before expiry"
+      ]
+    },
+    {
+      "index": 142,
+      "question": "Under the FEMA Non-debt Instruments Rules, 2019, on what basis is 'total foreign investment' reckoned?",
+      "facts": [
+        "fully diluted basis"
+      ]
+    },
+    {
+      "index": 144,
+      "question": "Under the Foreign Exchange Management (Permissible Capital Account Transactions) Regulations, 2000, what is excluded from 'real estate business'?",
+      "facts": [
+        "development of townships",
+        "Real Estate Investment Trusts"
+      ]
+    },
+    {
+      "index": 145,
+      "question": "Under the Foreign Exchange Management (Borrowing and Lending) Regulations, 2018, what is the limit on outstanding ECBs with an average maturity of one to three years raised by a manufacturing-sector borrower?",
+      "facts": [
+        "USD 150 million"
+      ]
+    },
+    {
+      "index": 146,
+      "question": "Under the Foreign Exchange Management (Cross Border Merger) Regulations, 2018, within what time must the resultant company sell an asset in India that it cannot hold?",
+      "facts": [
+        "two years"
+      ]
+    },
+    {
+      "index": 148,
+      "question": "Under the Payment and Settlement Systems Regulations, 2008, where and by when must a system provider publish its balance sheet and auditor's report?",
+      "facts": [
+        "two leading newspapers",
+        "one month"
+      ]
+    },
+    {
+      "index": 151,
+      "question": "Does a banking company resident outside India need approval under the FEMA branch, liaison and project office regulations to establish an office in India?",
+      "facts": [
+        "shall not require any approval",
+        "Banking Regulation Act, 1949"
+      ]
+    },
+    {
+      "index": 152,
+      "question": "When did the Foreign Exchange Management (Export and Import of Currency) Regulations, 2015 come into effect?",
+      "facts": [
+        "publication in the Official Gazette"
+      ]
+    },
+    {
+      "index": 160,
+      "question": "Under the Income-tax Rules, 2026, when is the income of a specified fund under section 210(1) attributable to units held by a non-resident eligible for the section 210 tax rates?",
+      "facts": [
+        "complies with sub-rule (3)"
+      ]
+    },
+    {
+      "index": 161,
+      "question": "Under the Income-tax Act, 2025, along with what must an assessee furnish the medical certificate when claiming the deduction?",
+      "facts": [
+        "return of income under section 263"
+      ]
+    },
+    {
+      "index": 164,
+      "question": "Do an existing PAN and TAN continue under the Income Tax Act, 2025?",
+      "facts": [
+        "shall continue"
+      ]
+    },
+    {
+      "index": 165,
+      "question": "Under the Income-tax Act, 1961, for applications under section 245C made from what date may the Settlement Commission not reopen proceedings?",
+      "facts": [
+        "1st day of June, 2007"
+      ]
+    }
+  ],
+  "refusals": [
+    {
+      "id": "gratuity-continuous-service",
+      "question": "After how many years of continuous service does an employee become eligible for gratuity?",
+      "basis": "Labour law (payment of gratuity) is outside the corpus."
+    },
+    {
+      "id": "single-father-adoption",
+      "question": "Can a single man adopt a girl child under the Hindu Adoptions and Maintenance Act, 1956?",
+      "basis": "Family law is outside the corpus."
+    },
+    {
+      "id": "gift-deed-stamp-duty",
+      "question": "How much stamp duty is payable on a gift deed transferring a flat to my daughter in Maharashtra?",
+      "basis": "Property transfer and stamp law are outside the corpus; only the word 'gift' overlaps with tax."
+    },
+    {
+      "id": "anticipatory-bail-bnss",
+      "question": "When can a person apply for anticipatory bail under the Bharatiya Nagarik Suraksha Sanhita, 2023?",
+      "basis": "Criminal procedure is outside the corpus."
+    },
+    {
+      "id": "defective-phone-refund",
+      "question": "Can I get a refund from an online seller for a defective phone under the Consumer Protection Act, 2019?",
+      "basis": "Consumer protection law is outside the corpus; 'seller' and 'refund' overlap only in wording."
+    },
+    {
+      "id": "two-wheeler-third-party-insurance",
+      "question": "Is third-party insurance compulsory for a scooter under the Motor Vehicles Act, 1988?",
+      "basis": "Motor vehicles law is outside the corpus; 'insurance' overlaps only in wording."
+    },
+    {
+      "id": "delaware-franchise-tax",
+      "question": "When is the annual franchise tax report due for a Delaware corporation?",
+      "basis": "US state company and tax law, not Indian law."
+    },
+    {
+      "id": "uk-corporation-tax-rate",
+      "question": "What is the main rate of corporation tax for UK companies charged by HMRC?",
+      "basis": "UK tax law, not Indian income tax."
+    },
+    {
+      "id": "sec-rule-144-holding-period",
+      "question": "What holding period applies to restricted securities under SEC Rule 144 in the United States?",
+      "basis": "US securities law, not SEBI regulation."
+    },
+    {
+      "id": "canada-trademark-term",
+      "question": "How long does a trade mark registered with CIPO in Canada last before it must be renewed?",
+      "basis": "Canadian trade mark law, not the Indian Trade Marks Act."
+    },
+    {
+      "id": "singapore-gst-registration",
+      "question": "What turnover makes GST registration with IRAS compulsory in Singapore?",
+      "basis": "Singapore GST, not Indian GST."
+    },
+    {
+      "id": "companies-act-section-598",
+      "question": "What does section 598 of the Companies Act, 2013 provide?",
+      "basis": "The Companies Act, 2013 has 470 sections; section 598 does not exist."
+    },
+    {
+      "id": "llp-act-section-214",
+      "question": "What is the penalty under section 214 of the Limited Liability Partnership Act, 2008?",
+      "basis": "The LLP Act, 2008 has 81 sections; section 214 does not exist."
+    },
+    {
+      "id": "cgst-section-301",
+      "question": "What does section 301 of the CGST Act, 2017 say about input tax credit?",
+      "basis": "The CGST Act, 2017 has 174 sections; section 301 does not exist."
+    },
+    {
+      "id": "ibc-section-412",
+      "question": "Explain section 412 of the Insolvency and Bankruptcy Code, 2016.",
+      "basis": "The Code has 255 sections; section 412 does not exist."
+    }
+  ]
+}

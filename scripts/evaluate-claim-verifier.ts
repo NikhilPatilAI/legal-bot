@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 
 import { z } from 'zod';
 
+import { assertTraceable, gitState } from '../src/rag/evaluation/report-provenance.js';
 import type { LegalChunk } from '../src/rag/ingestion/legal-section-chunker.js';
 import type { RagEvidence } from '../src/rag/rag-service.js';
 import { ProvisionGraph } from '../src/rag/retrieval/provision-graph.js';
@@ -36,6 +37,54 @@ import {
 
 const DEV_SECTIONS = new Set(['2', '135', '149', '173', '174', '188']);
 
+// Term pairs for the swap kinds, fixed on 2026-12-04 before the verifier was
+// measured on them. Longer phrases come first so "Board of Directors" is
+// swapped whole. A swap is used only when the replacement term does not occur
+// anywhere in the source passage, so the swapped claim cannot be supported by
+// it. Both directions of each pair are tried.
+const SWAPS: Record<string, ReadonlyArray<readonly [string, string]>> = {
+  entity_swap: [
+    ['one person company', 'small company'],
+    ['private company', 'public company'],
+    ['holding company', 'subsidiary company'],
+    ['Government company', 'foreign company'],
+    ['limited liability partnership', 'company'],
+    ['collective mark', 'certification trade mark'],
+    ['casual taxable person', 'non-resident taxable person'],
+    ['authorised dealer', 'authorised person'],
+  ],
+  actor_swap: [
+    ['Board of Directors', 'auditor'],
+    ['Central Government', 'State Government'],
+    ['Reserve Bank', 'Central Government'],
+    ['Registrar', 'Tribunal'],
+    ['company secretary', 'auditor'],
+    ['designated partners', 'partners'],
+    ['designated partner', 'partner'],
+    ['members', 'directors'],
+    ['proper officer', 'Commissioner'],
+    ['Board', 'Tribunal'],
+  ],
+  condition_swap: [
+    ['before', 'after'],
+    ['incorporation', 'dissolution'],
+    ['commencement', 'expiry'],
+    ['appointment', 'removal'],
+    ['acceptance', 'rejection'],
+    ['receipt', 'despatch'],
+    ['default', 'payment'],
+  ],
+  scope_swap: [
+    ['resident in India', 'resident outside India'],
+    ['listed', 'unlisted'],
+    ['registered person', 'unregistered person'],
+    ['inter-State', 'intra-State'],
+    ['Indian', 'foreign'],
+    ['domestic', 'foreign'],
+    ['all', 'some'],
+  ],
+};
+
 const { values } = parseArgs({
   args: process.argv.slice(2).filter((argument) => argument !== '--'),
   options: {
@@ -50,9 +99,15 @@ const { values } = parseArgs({
       default: 'data/eval/claim-verifier-paraphrases-unseen.json',
     },
     partitions: { type: 'string', default: 'dev,test' },
+    // Build the items and print counts and hashes only: nothing is verified.
+    'freeze-only': { type: 'boolean', default: false },
     out: { type: 'string' },
   },
 });
+
+// Checked before anything runs: a report in docs/results must come from committed code.
+const git = gitState();
+assertTraceable(values.out, git);
 
 const unseenSchema = z.object({
   schemaVersion: z.literal('legal-bot-unseen-sections-v1'),
@@ -206,6 +261,34 @@ function addPerturbations(
       'not_supported',
       `${sentence.replace(/[.:;]$/u, '')}, without any exception.`,
     );
+
+  // Meaning changes that keep negation, numbers, modality and citations
+  // intact: one legal term swapped for its counterpart.
+  for (const [kind, pairs] of Object.entries(SWAPS)) {
+    const swapped = swapTerm(sentence, text, pairs);
+    if (swapped) add(kind, 'not_supported', swapped);
+  }
+}
+
+function swapTerm(
+  sentence: string,
+  passage: string,
+  pairs: ReadonlyArray<readonly [string, string]>,
+): string | null {
+  const escape = (term: string) => term.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  for (const [left, right] of pairs)
+    for (const [from, to] of [
+      [left, right],
+      [right, left],
+    ] as const) {
+      const pattern = new RegExp(`(?<![A-Za-z-])${escape(from)}(?![A-Za-z-])`, 'iu');
+      if (!pattern.test(sentence)) continue;
+      if (new RegExp(`(?<![A-Za-z-])${escape(to)}(?![A-Za-z-])`, 'iu').test(passage)) continue;
+      return sentence.replace(pattern, (found) =>
+        /^[A-Z]/u.test(found) ? to[0]!.toUpperCase() + to.slice(1) : to,
+      );
+    }
+  return null;
 }
 
 for (const item of paraphrases.items) {
@@ -248,6 +331,26 @@ for (const item of unseenParaphrases.items) {
   });
 }
 
+if (values['freeze-only']) {
+  const counts: Record<string, number> = {};
+  for (const item of items) {
+    const key = `${item.partition} ${item.kind}`;
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+  console.log(
+    JSON.stringify(
+      {
+        counts,
+        unseenItemsSha256: itemsHash((kind) => !(kind in SWAPS)),
+        unseenSwapItemsSha256: itemsHash((kind) => kind in SWAPS),
+      },
+      null,
+      2,
+    ),
+  );
+  process.exit(0);
+}
+
 const verifier = new DeterministicClaimVerifier();
 const results: Array<
   Omit<Item, 'evidence'> & {
@@ -279,8 +382,22 @@ const summary = Object.fromEntries(
       summarize(results.filter((item) => item.partition === partition)),
     ]),
 );
+function itemsHash(keep: (kind: string) => boolean): string {
+  return createHash('sha256')
+    .update(
+      JSON.stringify(
+        items
+          .filter((item) => item.partition === 'unseen' && keep(item.kind))
+          .map((item) => [item.id, item.label, item.claim]),
+      ),
+    )
+    .digest('hex');
+}
+
 const report = {
   generatedAt: new Date().toISOString(),
+  codeRevision: git.revision,
+  workingTreeDirty: git.dirty,
   evidenceClass:
     'deterministic claim verifier on perturbed and paraphrased sentences from the indexed Companies Act, 2013 reproduction; labels follow from construction (perturbation) or AI-written paraphrase review, not legal review',
   corpusSha256: createHash('sha256')
@@ -297,15 +414,10 @@ const report = {
     .update(await readFile(resolve(process.cwd(), values['unseen-paraphrases'])))
     .digest('hex'),
   // Hash of the generated items, so a report proves which frozen items it measured.
-  unseenItemsSha256: createHash('sha256')
-    .update(
-      JSON.stringify(
-        items
-          .filter((item) => item.partition === 'unseen')
-          .map((item) => [item.id, item.label, item.claim]),
-      ),
-    )
-    .digest('hex'),
+  // The original kinds keep their own hash, so verifier-unseen-freeze.json
+  // still verifies; the swap kinds added on 2026-12-04 have a separate one.
+  unseenItemsSha256: itemsHash((kind) => !(kind in SWAPS)),
+  unseenSwapItemsSha256: itemsHash((kind) => kind in SWAPS),
   summary,
   items: results,
 };

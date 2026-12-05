@@ -1,0 +1,81 @@
+{
+  "generatedAt": "2026-12-04T15:55:43.280Z",
+  "codeRevision": "14655cd0e5a9fa63538c1f176bd21eb1b6c581c5",
+  "workingTreeDirty": false,
+  "indexSha256": "016674a6296e700fc682d2004ccdf0efd880f8da922e59277e7a9cf72c450895",
+  "config": {
+    "top": 5,
+    "candidates": 50,
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2 (int8)"
+  },
+  "datasets": {
+    "data/eval/full-corpus-dev-3.eval.json": {
+      "sha256": "db1b8343969e784831cd90bac22d4a2ffebbce688a14805be1399804140f490c",
+      "questions": 31,
+      "arms": {
+        "bm25": {
+          "rightDocumentAt1": {
+            "count": 18,
+            "wilson95": [0.4076596435202097, 0.7358469692645074]
+          },
+          "rightDocumentAt5": {
+            "count": 27,
+            "wilson95": [0.7114724304561464, 0.9486579883535523]
+          },
+          "searchLatencyMs": {
+            "p50": 1260,
+            "p95": 2937
+          }
+        },
+        "bm25+rerank": {
+          "rightDocumentAt1": {
+            "count": 18,
+            "wilson95": [0.4076596435202097, 0.7358469692645074]
+          },
+          "rightDocumentAt5": {
+            "count": 25,
+            "wilson95": [0.6371939644454012, 0.9081311641365236]
+          },
+          "searchLatencyMs": {
+            "p50": 11016,
+            "p95": 26515
+          }
+        }
+      }
+    },
+    "data/eval/full-corpus-dev-4.eval.json": {
+      "sha256": "593ec51974d10b5aee471df26b630bebcb1ee7c7e3340719397850d08f801867",
+      "questions": 70,
+      "arms": {
+        "bm25": {
+          "rightDocumentAt1": {
+            "count": 51,
+            "wilson95": [0.614554665291375, 0.8188053919121524]
+          },
+          "rightDocumentAt5": {
+            "count": 64,
+            "wilson95": [0.825341230221722, 0.9601238734596715]
+          },
+          "searchLatencyMs": {
+            "p50": 2337,
+            "p95": 4836
+          }
+        },
+        "bm25+rerank": {
+          "rightDocumentAt1": {
+            "count": 42,
+            "wilson95": [0.48293583076211255, 0.7066591942644307]
+          },
+          "rightDocumentAt5": {
+            "count": 58,
+            "wilson95": [0.7238313393501764, 0.8991237428798946]
+          },
+          "searchLatencyMs": {
+            "p50": 21404,
+            "p95": 40376
+          }
+        }
+      }
+    }
+  }
+}

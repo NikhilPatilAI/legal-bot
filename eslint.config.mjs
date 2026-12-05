@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
-  { ignores: ['dist/**', 'coverage/**', 'web/**', 'data/**'] },
+  { ignores: ['dist/**', 'coverage/**', 'web/**', 'data/**', 'reports/**'] },
   {
     files: ['**/*.ts'],
     languageOptions: {

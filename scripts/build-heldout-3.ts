@@ -3,8 +3,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { parseArgs } from 'node:util';
 
+import { AcceptedDocuments, normalize } from '../src/rag/evaluation/accepted-documents.js';
 import { loadLegalEvalDataset } from '../src/rag/evaluation/legal-eval-dataset.js';
-import { documentVersion } from '../src/rag/retrieval/corpus-index-retriever.js';
 
 // Builds data/eval/full-corpus-heldout-3.eval.json from the sampled provisions
 // and the questions written for them.
@@ -12,6 +12,8 @@ import { documentVersion } from '../src/rag/retrieval/corpus-index-retriever.js'
 //   - every expected fact must occur verbatim in the sampled provision's page;
 //   - accepted documents are computed mechanically: every version of the same
 //     instrument (same version family) whose text contains all the facts.
+//     Held-out-3 and held-out-4 were built with the older title-only families;
+//     sets built from 2026-12-04 use src/rag/retrieval/version-family.ts.
 //
 //   pnpm exec tsx scripts/build-heldout-3.ts -- --index <full corpus index>
 
@@ -28,6 +30,11 @@ const { values } = parseArgs({
       type: 'string',
       default: 'third held-out set, randomly sampled provisions',
     },
+    // Who drafted the questions and when, for the review note.
+    drafted: {
+      type: 'string',
+      default: 'questions written on 2026-09-29 before any run',
+    },
   },
 });
 if (!values.index) throw new Error('--index is required');
@@ -40,32 +47,21 @@ interface Sampled {
   chunkId: string;
   sentence: string;
 }
-const sample = (JSON.parse(await readFile(values.sample, 'utf8')) as { sample: Sampled[] }).sample;
+const { seed, sample } = JSON.parse(await readFile(values.sample, 'utf8')) as {
+  seed: string;
+  sample: Sampled[];
+};
 const questions = JSON.parse(await readFile(values.questions, 'utf8')) as {
   answerable: Array<{ index: number; question: string; facts: string[] }>;
   refusals: Array<{ id: string; question: string; basis: string }>;
 };
 
-const normalize = (text: string) =>
-  text
-    .normalize('NFKC')
-    .toLocaleLowerCase('en-US')
-    .replace(/[‘’]/gu, "'")
-    .replace(/[“”]/gu, '"')
-    .replace(/\s+/gu, ' ');
-
 const database = new DatabaseSync(values.index, { readOnly: true });
 const chunkText = database.prepare('SELECT text FROM corpus_chunks WHERE chunk_id = ?');
-const documentChunks = database.prepare('SELECT text FROM corpus_chunks WHERE document_id = ?');
+const acceptedDocuments = new AcceptedDocuments(database);
 const allDocuments = database
-  .prepare('SELECT document_id, title, relative_file_path FROM corpus_documents')
-  .all() as Array<{ document_id: string; title: string; relative_file_path: string }>;
-const familyOf = new Map(
-  allDocuments.map((row) => [
-    row.document_id,
-    documentVersion(row.title, row.relative_file_path).family,
-  ]),
-);
+  .prepare('SELECT document_id, title FROM corpus_documents')
+  .all() as Array<{ document_id: string; title: string }>;
 const titles = new Map(allDocuments.map((row) => [row.document_id, row.title]));
 
 const cases = [];
@@ -76,19 +72,7 @@ for (const item of questions.answerable) {
   for (const fact of item.facts)
     if (!page.includes(normalize(fact)))
       throw new Error(`#${item.index}: fact "${fact}" is not in the sampled provision`);
-  const family = familyOf.get(sampled.documentId)!;
-  const accepted = allDocuments
-    .filter((row) => familyOf.get(row.document_id) === family)
-    .filter((row) => {
-      const text = normalize(
-        (documentChunks.all(row.document_id) as Array<{ text: string }>)
-          .map((chunk) => chunk.text)
-          .join('\n'),
-      );
-      return item.facts.every((fact) => text.includes(normalize(fact)));
-    })
-    .map((row) => row.document_id)
-    .sort();
+  const accepted = acceptedDocuments.for(sampled.documentId, item.facts);
   cases.push({
     split: values.split as 'dev' | 'test' | 'heldout',
     legalCategory: 'all',
@@ -142,8 +126,9 @@ const dataset = {
   act: `Indian regulatory corpus (5,082 official PDFs): ${values.title}`,
   corpus: 'full-corpus-index',
   reviewStatus: 'source_reviewed',
-  reviewNote:
-    'Third held-out set, built on 2026-09-29 from a seeded random sample of provisions (seed 20260929) across eight legal areas, with fixed exclusion rules (see heldout-3.questions.json). Frozen before any run. Facts are verbatim in the sampled provision; accepted documents were computed mechanically. Not lawyer-reviewed; facts describe the indexed text, not verified current law.',
+  // Held-out-4's frozen file carries held-out-3's note (seed 20260929) because
+  // this text was once hard-coded; its freeze record has the right seed.
+  reviewNote: `${values.title}: a seeded random sample of provisions (seed ${seed}, ${values.sample}) across eight legal areas, with fixed exclusion rules (see ${values.questions}); ${values.drafted}. Facts are verbatim in the sampled provision; accepted documents were computed mechanically. Not lawyer-reviewed; facts describe the indexed text, not verified current law.`,
   cases,
 };
 const text = `${JSON.stringify(dataset, null, 2)}\n`;

@@ -10,3 +10,6 @@ data/index/
 *.sqlite-shm
 *.sqlite-wal
 reports/
+PROGRESS.md
+data/models/
+data/cache/

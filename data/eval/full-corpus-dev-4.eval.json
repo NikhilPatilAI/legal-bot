@@ -1,0 +1,3154 @@
+{
+  "schemaVersion": "legal-bot-legal-eval-v2",
+  "act": "Indian regulatory corpus (5,082 official PDFs): Development set dev-4",
+  "corpus": "full-corpus-index",
+  "reviewStatus": "source_reviewed",
+  "reviewNote": "Development set dev-4: a seeded random sample of provisions (seed 20261204, data/eval/dev-4.sample.json) across eight legal areas, with fixed exclusion rules (see data/eval/dev-4.questions.json); questions drafted on 2026-12-04 by an AI subagent that did not see the system code or any results. Facts are verbatim in the sampled provision; accepted documents were computed mechanically. Not lawyer-reviewed; facts describe the indexed text, not verified current law.",
+  "cases": [
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-companies-2",
+      "family": "dev4-companies-2",
+      "type": "direct_lookup",
+      "question": "Under the Companies Act, 2013, on what grounds may a company prohibit a member from exercising his voting right?",
+      "expectedFacts": [
+        "grounds specified in sub-section (1)"
+      ],
+      "acceptableDocuments": [
+        "legal_863b1cf5dc33bc395fe55647"
+      ],
+      "note": "Sampled provision #2: CompaniesAct2013, page 76.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_863b1cf5dc33bc395fe55647, page 76"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-companies-3",
+      "family": "dev4-companies-3",
+      "type": "direct_lookup",
+      "question": "Under the Companies (Adjudication of Penalties) Rules, 2014, how soon after notifying the parties can the Regional Director fix the hearing of an appeal?",
+      "expectedFacts": [
+        "thirty days"
+      ],
+      "acceptableDocuments": [
+        "legal_42a26afacc5323c98d77ce52"
+      ],
+      "note": "Sampled provision #3: NCARules Chapter29II AdjudicationRule, page 33.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_42a26afacc5323c98d77ce52, page 33"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-companies-4",
+      "family": "dev4-companies-4",
+      "type": "direct_lookup",
+      "question": "Under the Companies (Acceptance of Deposits) Rules, 2014, within how many days of issuing the deposit receipt must the required entries be made?",
+      "expectedFacts": [
+        "seven days"
+      ],
+      "acceptableDocuments": [
+        "legal_59f190a8846e1067a5034f2e"
+      ],
+      "note": "Sampled provision #4: Companies (Acceptance of Deposits) Rules,2014, page 8.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_59f190a8846e1067a5034f2e, page 8"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-companies-6",
+      "family": "dev4-companies-6",
+      "type": "direct_lookup",
+      "question": "Under the Companies (Winding Up) Rules, 2020, in which forms and in how many copies must a winding-up petition under section 272 be presented?",
+      "expectedFacts": [
+        "Form WIN 1",
+        "in triplicate"
+      ],
+      "acceptableDocuments": [
+        "legal_b2a155f22293260eaa865285"
+      ],
+      "note": "Sampled provision #6: Companies (winding up) Rules 2020, page 129.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_b2a155f22293260eaa865285, page 129"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-companies-7",
+      "family": "dev4-companies-7",
+      "type": "direct_lookup",
+      "question": "Under sections 7(5) and 7(6) of the Companies Act, 2013, what can furnishing false or incorrect particulars, or suppressing material information, attract?",
+      "expectedFacts": [
+        "punishment for fraud",
+        "section 447"
+      ],
+      "acceptableDocuments": [
+        "legal_ec109cbffc88e29536279019"
+      ],
+      "note": "Sampled provision #7: Companies (Incorp) Amdt Rules 2020, page 43.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_ec109cbffc88e29536279019, page 43"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-companies-8",
+      "family": "dev4-companies-8",
+      "type": "direct_lookup",
+      "question": "Under the Companies (Meetings of Board and its Powers) Rules, 2014, what does 'video conferencing or other audio visual means' mean?",
+      "expectedFacts": [
+        "communicate concurrently",
+        "without an intermediary"
+      ],
+      "acceptableDocuments": [
+        "legal_9305628de01153b746af5a1c"
+      ],
+      "note": "Sampled provision #8: NCARules Chapter12, page 15.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_9305628de01153b746af5a1c, page 15"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-companies-9",
+      "family": "dev4-companies-9",
+      "type": "direct_lookup",
+      "question": "Under the Companies (Appointment and Remuneration of Managerial Personnel) Rules, 2014, over what period is the company's financial and operating performance considered on an application to the Central Government?",
+      "expectedFacts": [
+        "three preceding financial years"
+      ],
+      "acceptableDocuments": [
+        "legal_b9cf082e78660fe2f3cc9a52"
+      ],
+      "note": "Sampled provision #9: NCARules Chapter13, page 23.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_b9cf082e78660fe2f3cc9a52, page 23"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-companies-10",
+      "family": "dev4-companies-10",
+      "type": "direct_lookup",
+      "question": "Under the Nidhi Rules, 2014, how long after ceasing to be a director can a person be re-appointed as a director?",
+      "expectedFacts": [
+        "two years"
+      ],
+      "acceptableDocuments": [
+        "legal_43b1039377214fb8239e3f78"
+      ],
+      "note": "Sampled provision #10: NCARules Chapter26, page 21.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_43b1039377214fb8239e3f78, page 21"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-companies-11",
+      "family": "dev4-companies-11",
+      "type": "direct_lookup",
+      "question": "Under the Companies (Accounting Standards) Rules, 2021, when is an asset or liability designated as a long-term foreign currency monetary item?",
+      "expectedFacts": [
+        "12 months or more"
+      ],
+      "acceptableDocuments": [
+        "legal_16642e70bf1e8ffd723a7de1"
+      ],
+      "note": "Sampled provision #11: Companies (Accounting Standards) Rules, 2021, page 385.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_16642e70bf1e8ffd723a7de1, page 385"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-companies-12",
+      "family": "dev4-companies-12",
+      "type": "direct_lookup",
+      "question": "Under the Companies (Share Capital and Debentures) Rules, 2014, what is the yearly limit on issuing sweat equity shares?",
+      "expectedFacts": [
+        "fifteen percent",
+        "rupees five crores"
+      ],
+      "acceptableDocuments": [
+        "legal_2c173b9c43dad6169bfa750f"
+      ],
+      "note": "Sampled provision #12: NCARules Chapter4, page 65.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_2c173b9c43dad6169bfa750f, page 65"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-companies-13",
+      "family": "dev4-companies-13",
+      "type": "direct_lookup",
+      "question": "Within what period must a newly incorporated company covered by the second proviso to section 149(1) of the Companies Act, 2013 comply with it?",
+      "expectedFacts": [
+        "six months"
+      ],
+      "acceptableDocuments": [
+        "legal_41a2b18e855bfbd41b89a596"
+      ],
+      "note": "Sampled provision #13: NCARules Chapter11, page 34.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_41a2b18e855bfbd41b89a596, page 34"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-companies-14",
+      "family": "dev4-companies-14",
+      "type": "direct_lookup",
+      "question": "Under the NCLAT Rules, 2016, which law governs discovery, production and return of documents?",
+      "expectedFacts": [
+        "Code of Civil Procedure, 1908"
+      ],
+      "acceptableDocuments": [
+        "legal_f5f2d0e79c746e7683909b75"
+      ],
+      "note": "Sampled provision #14: National Company Law Appellate Tribunal Rules, 2016, page 31.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_f5f2d0e79c746e7683909b75, page 31"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-llp-18",
+      "family": "dev4-llp-18",
+      "type": "direct_lookup",
+      "question": "Within how many days of appointment must an LLP file with the Registrar the particulars of a person who has consented to act as designated partner?",
+      "expectedFacts": [
+        "thirty days"
+      ],
+      "acceptableDocuments": [
+        "legal_343686ae15225fa3c565700e"
+      ],
+      "note": "Sampled provision #18: The Limited Liability Partnership Act, 2008, page 8.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_343686ae15225fa3c565700e, page 8"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-llp-19",
+      "family": "dev4-llp-19",
+      "type": "direct_lookup",
+      "question": "Where Companies Act provisions are applied to LLPs by notification under section 67 of the LLP Act, 2008, is the liquidator deemed to be an officer of the LLP?",
+      "expectedFacts": [
+        "shall not be deemed"
+      ],
+      "acceptableDocuments": [
+        "legal_4b0fd4ecdd8ad5da7dc8e801"
+      ],
+      "note": "Sampled provision #19: Notification under section 67 of LLP Act 2008 of applying to LLPs,, page 9.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_4b0fd4ecdd8ad5da7dc8e801, page 9"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-llp-22",
+      "family": "dev4-llp-22",
+      "type": "direct_lookup",
+      "question": "Under the LLP winding up rules, within how many days after the list of partners is settled must the Liquidator file a certificate of it in the Tribunal?",
+      "expectedFacts": [
+        "seven days"
+      ],
+      "acceptableDocuments": [
+        "legal_b31a1f40f9908275cd54b6d6"
+      ],
+      "note": "Sampled provision #22: LLP Winding Rules, 2010, page 311.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_b31a1f40f9908275cd54b6d6, page 311"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-sebi-24",
+      "family": "dev4-sebi-24",
+      "type": "direct_lookup",
+      "question": "Under SEBI's clarification on disclosures for convertible debt, which disclosure norms govern an issue of debt securities convertible into equity?",
+      "expectedFacts": [
+        "instruments offered on conversion",
+        "Guidelines, 2000"
+      ],
+      "acceptableDocuments": [
+        "legal_8b1fee98e2fff1fd850428c6"
+      ],
+      "note": "Sampled provision #24: Clarification on applicability of SEBI Regulations/ Circulars on Initial and Continuous Disclosures for Convertible and Non-Convertible Debt, page 1.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_8b1fee98e2fff1fd850428c6, page 1"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-sebi-26",
+      "family": "dev4-sebi-26",
+      "type": "direct_lookup",
+      "question": "Under the SECC Regulations, 2018, what must a recognised stock exchange or clearing corporation periodically and objectively assess for its first two verticals?",
+      "expectedFacts": [
+        "adequacy of resources"
+      ],
+      "acceptableDocuments": [
+        "legal_6183aba9ac085ca1931b581e"
+      ],
+      "note": "Sampled provision #26: Securities Contracts (Regulation) (Stock Exchanges and Clearing Corporations) Regulations, 2018 [Last amended on November 22, 2025], page 33.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_6183aba9ac085ca1931b581e, page 33"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-sebi-27",
+      "family": "dev4-sebi-27",
+      "type": "direct_lookup",
+      "question": "Under SEBI's guidelines for KYC Registration Agencies, within what time must a KRA send its Action Taken Report to SEBI?",
+      "expectedFacts": [
+        "3 months"
+      ],
+      "acceptableDocuments": [
+        "legal_c352837c4a0109f049da7214"
+      ],
+      "note": "Sampled provision #27: Guidelines in pursuance of the SEBI KYC Registration Agency (KRA) Regulations, 2011 and for In-Person Verification (IPV), page 2.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_c352837c4a0109f049da7214, page 2"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-sebi-28",
+      "family": "dev4-sebi-28",
+      "type": "direct_lookup",
+      "question": "Under SEBI's AML/CFT guidelines for securities market intermediaries, to whom must suspicious transactions be reported?",
+      "expectedFacts": [
+        "Director, FIU-IND"
+      ],
+      "acceptableDocuments": [
+        "legal_450620ca8f82da6ea3ef1af4",
+        "legal_912e1bcdb7a16ab4dab47f3b",
+        "legal_d9de4c1e35c6c12256232b42",
+        "legal_ff6e77907845f73658e3592f"
+      ],
+      "note": "Sampled provision #28: Guidelines on Anti-Money Laundering (AML) Standards and Combating the Financing of Terrorism (CFT) /Obligations of Securities Market Intermediaries under the Prevention of Money Laundering Act, 2002 and Rules framed there under, page 22.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_912e1bcdb7a16ab4dab47f3b, page 22"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-sebi-30",
+      "family": "dev4-sebi-30",
+      "type": "direct_lookup",
+      "question": "Under SEBI's circular bringing mutual fund units under the insider trading regulations, within how many days from the end of each subsequent calendar quarter must AMCs provide the information?",
+      "expectedFacts": [
+        "10 calendar days"
+      ],
+      "acceptableDocuments": [
+        "legal_139c6231197842093d65c08c"
+      ],
+      "note": "Sampled provision #30: Inclusion of Mutual Fund units in the SEBI (Prohibition of Insider Trading) Regulations, 2015, page 1.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_139c6231197842093d65c08c, page 1"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-sebi-31",
+      "family": "dev4-sebi-31",
+      "type": "direct_lookup",
+      "question": "From which issue date does SEBI's circular on the day count convention for debt securities apply?",
+      "expectedFacts": [
+        "January 01, 2017"
+      ],
+      "acceptableDocuments": [
+        "legal_c53e74a7117b6127997fd775"
+      ],
+      "note": "Sampled provision #31: Clarification on aspects related to day count convention for debt securities issued under the SEBI (Issue and Listing of Debt Securities) Regulations, 2008, page 3.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_c53e74a7117b6127997fd775, page 3"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-sebi-32",
+      "family": "dev4-sebi-32",
+      "type": "direct_lookup",
+      "question": "Under SEBI's relaxations for rights issues, what minimum subscription must be received under regulation 86(1) of the ICDR Regulations?",
+      "expectedFacts": [
+        "seventyfive per cent"
+      ],
+      "acceptableDocuments": [
+        "legal_87c8ec1956b9ca389a6f1bd6"
+      ],
+      "note": "Sampled provision #32: Relaxations from certain provisions of the SEBI (Issue of Capital and Disclosure Requirements) Regulations, 2018 in respect of Rights Issue, page 2.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_87c8ec1956b9ca389a6f1bd6, page 2"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-sebi-34",
+      "family": "dev4-sebi-34",
+      "type": "direct_lookup",
+      "question": "Under the SEBI ICDR Regulations, 2018, how many copies of the draft offer document must an issuer file before an initial public offer?",
+      "expectedFacts": [
+        "three copies"
+      ],
+      "acceptableDocuments": [
+        "legal_98b627709b65f174f9b86b44"
+      ],
+      "note": "Sampled provision #34: Securities and Exchange Board of India (Issue of Capital and Disclosure Requirements) Regulations 2018 [[Last amended on March 21, 2026], page 35.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_98b627709b65f174f9b86b44, page 35"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-sebi-35",
+      "family": "dev4-sebi-35",
+      "type": "direct_lookup",
+      "question": "Under the SEBI AIF Regulations, how is 'change in control' construed for a body corporate whose shares are listed?",
+      "expectedFacts": [
+        "definition of control",
+        "section 11"
+      ],
+      "acceptableDocuments": [
+        "legal_3963e499746ab0398eda9558"
+      ],
+      "note": "Sampled provision #35: Securities and Exchange Board of India (Alternative Investment Funds) Regulations, 2012 [Last amended on Last amended on July 14, 2026], page 5.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_3963e499746ab0398eda9558, page 5"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-sebi-36",
+      "family": "dev4-sebi-36",
+      "type": "direct_lookup",
+      "question": "For online bond platform providers, which chapter of SEBI's Master Circular for Stock Brokers sets out the investor grievance redressal mechanism?",
+      "expectedFacts": [
+        "Chapter VII"
+      ],
+      "acceptableDocuments": [
+        "legal_34a22209ab9e50f23634e75a"
+      ],
+      "note": "Sampled provision #36: Adherence to provisions of regulation 51A of SEBI (Issue and Listing of Non-Convertible Securities) Regulations, 2021 by Online Bond Platform Providers on product offerings on Online Bond Platforms, page 4.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_34a22209ab9e50f23634e75a, page 4"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-sebi-37",
+      "family": "dev4-sebi-37",
+      "type": "direct_lookup",
+      "question": "Under the SEBI KRA Regulations, 2011, within how many days of SEBI's intimation must a KRA pay the registration fee?",
+      "expectedFacts": [
+        "fifteen days"
+      ],
+      "acceptableDocuments": [
+        "legal_cb1ac80ce86b42ebbbcaacb6"
+      ],
+      "note": "Sampled provision #37: Securities and Exchange Board of India {KYC (Know Your Client) Registration Agency} Regulations, 2011 [Last amended on February 10, 2025], page 18.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_cb1ac80ce86b42ebbbcaacb6, page 18"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-sebi-40",
+      "family": "dev4-sebi-40",
+      "type": "direct_lookup",
+      "question": "Under SEBI's circular on Unique Client Code and mandatory PAN, for how long must stock exchanges keep historical records of UCC submissions?",
+      "expectedFacts": [
+        "7 years"
+      ],
+      "acceptableDocuments": [
+        "legal_7f7b56578548d0b53ae423bd"
+      ],
+      "note": "Sampled provision #40: Unique Client Code (UCC) and Mandatory requirement of Permanent Account Number (PAN), page 2.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_7f7b56578548d0b53ae423bd, page 2"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-gst-41",
+      "family": "dev4-gst-41",
+      "type": "direct_lookup",
+      "question": "Under the CGST Rules, 2017, in which form are details of the amount added to output tax liability furnished when it relates to an event under section 18(4), and in which form when it relates to cancellation of registration?",
+      "expectedFacts": [
+        "FORM GST ITC-03",
+        "FORM GSTR-10"
+      ],
+      "acceptableDocuments": [
+        "legal_01064e47c2f1c997e6597ec7",
+        "legal_01611780cce6015a8a8aa5ba",
+        "legal_1ded0b167e5ee5f27fa2afd4",
+        "legal_2405bdc0fdf85351963c2cab",
+        "legal_2749c6a929b2d68341f8a276",
+        "legal_2a5d2e59022ac1a5e7ce898a",
+        "legal_3ae742d1f27dd7bd10d7bd49",
+        "legal_483c56f0d2a5e674348c617c",
+        "legal_5262dff288c5db3f4bd6b6e5",
+        "legal_5516a0d93a6b767213bd4b14",
+        "legal_5c0d8b0c504a518451417048",
+        "legal_5c9739664b2a304ae54e1a82",
+        "legal_5d6d20ff301aedf16d988bc3",
+        "legal_828925ae96dffe1d17bb179a",
+        "legal_93a378e34cad271eef0bfed2",
+        "legal_9b617a6503706f98bf3e560b",
+        "legal_be7dcefe7b22683ef765fcdc",
+        "legal_f8a15a34eaa40671ad717689",
+        "legal_fea0f15e22d9a9524a0deb44"
+      ],
+      "note": "Sampled provision #41: cgst-rules-01july2017.pdf, page 31.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_5516a0d93a6b767213bd4b14, page 31"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-gst-43",
+      "family": "dev4-gst-43",
+      "type": "direct_lookup",
+      "question": "Under the CGST Rules, for how long is a mandate form valid from the date the challan is generated?",
+      "expectedFacts": [
+        "fifteen days"
+      ],
+      "acceptableDocuments": [
+        "legal_01064e47c2f1c997e6597ec7",
+        "legal_01611780cce6015a8a8aa5ba",
+        "legal_1ded0b167e5ee5f27fa2afd4",
+        "legal_2405bdc0fdf85351963c2cab",
+        "legal_2749c6a929b2d68341f8a276",
+        "legal_2a5d2e59022ac1a5e7ce898a",
+        "legal_3ae742d1f27dd7bd10d7bd49",
+        "legal_483c56f0d2a5e674348c617c",
+        "legal_5262dff288c5db3f4bd6b6e5",
+        "legal_5516a0d93a6b767213bd4b14",
+        "legal_5c0d8b0c504a518451417048",
+        "legal_5c9739664b2a304ae54e1a82",
+        "legal_5d6d20ff301aedf16d988bc3",
+        "legal_828925ae96dffe1d17bb179a",
+        "legal_93a378e34cad271eef0bfed2",
+        "legal_9b617a6503706f98bf3e560b",
+        "legal_be7dcefe7b22683ef765fcdc",
+        "legal_f8a15a34eaa40671ad717689",
+        "legal_fea0f15e22d9a9524a0deb44"
+      ],
+      "note": "Sampled provision #43: 01072020_CGST-Rules-2017-Part-A-Rules.pdf, page 89.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_fea0f15e22d9a9524a0deb44, page 89"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-gst-44",
+      "family": "dev4-gst-44",
+      "type": "direct_lookup",
+      "question": "Under the CGST Rules, what does 'turnover of zero-rated supply of goods' mean?",
+      "expectedFacts": [
+        "without payment of tax",
+        "bond or letter of undertaking"
+      ],
+      "acceptableDocuments": [
+        "legal_01064e47c2f1c997e6597ec7",
+        "legal_01611780cce6015a8a8aa5ba",
+        "legal_1ded0b167e5ee5f27fa2afd4",
+        "legal_2405bdc0fdf85351963c2cab",
+        "legal_2749c6a929b2d68341f8a276",
+        "legal_2a5d2e59022ac1a5e7ce898a",
+        "legal_3ae742d1f27dd7bd10d7bd49",
+        "legal_483c56f0d2a5e674348c617c",
+        "legal_5262dff288c5db3f4bd6b6e5",
+        "legal_5516a0d93a6b767213bd4b14",
+        "legal_5c0d8b0c504a518451417048",
+        "legal_5c9739664b2a304ae54e1a82",
+        "legal_5d6d20ff301aedf16d988bc3",
+        "legal_828925ae96dffe1d17bb179a",
+        "legal_93a378e34cad271eef0bfed2",
+        "legal_9b617a6503706f98bf3e560b",
+        "legal_be7dcefe7b22683ef765fcdc",
+        "legal_f8a15a34eaa40671ad717689",
+        "legal_fea0f15e22d9a9524a0deb44"
+      ],
+      "note": "Sampled provision #44: CGST-Rules-as-amended-upto-30082017.pdf, page 67.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_01611780cce6015a8a8aa5ba, page 67"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-gst-45",
+      "family": "dev4-gst-45",
+      "type": "direct_lookup",
+      "question": "Under the GST appeal and revision rules, what is the fee for filing or restoring an appeal, and what is the maximum?",
+      "expectedFacts": [
+        "one thousand rupees",
+        "twenty five thousand rupees"
+      ],
+      "acceptableDocuments": [
+        "legal_c0527fbced17e122e4ea3927"
+      ],
+      "note": "Sampled provision #45: appeal-and-revision-rules.pdf, page 2.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_c0527fbced17e122e4ea3927, page 2"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-gst-46",
+      "family": "dev4-gst-46",
+      "type": "direct_lookup",
+      "question": "Under the CGST Rules, for which return can a registered supplier use the information furnished in Part A of FORM GST EWB-01?",
+      "expectedFacts": [
+        "FORM GSTR-1"
+      ],
+      "acceptableDocuments": [
+        "legal_01064e47c2f1c997e6597ec7",
+        "legal_01611780cce6015a8a8aa5ba",
+        "legal_1ded0b167e5ee5f27fa2afd4",
+        "legal_2405bdc0fdf85351963c2cab",
+        "legal_2749c6a929b2d68341f8a276",
+        "legal_2a5d2e59022ac1a5e7ce898a",
+        "legal_3ae742d1f27dd7bd10d7bd49",
+        "legal_3be95a3de08b937e65ed3eb7",
+        "legal_483c56f0d2a5e674348c617c",
+        "legal_5262dff288c5db3f4bd6b6e5",
+        "legal_5516a0d93a6b767213bd4b14",
+        "legal_5c0d8b0c504a518451417048",
+        "legal_5c9739664b2a304ae54e1a82",
+        "legal_5d6d20ff301aedf16d988bc3",
+        "legal_828925ae96dffe1d17bb179a",
+        "legal_93a378e34cad271eef0bfed2",
+        "legal_9b617a6503706f98bf3e560b",
+        "legal_be7dcefe7b22683ef765fcdc",
+        "legal_f8a15a34eaa40671ad717689",
+        "legal_fea0f15e22d9a9524a0deb44"
+      ],
+      "note": "Sampled provision #46: 01012022-CGST-Rules-2017-amended_Part-A.pdf, page 154.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_9b617a6503706f98bf3e560b, page 154"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-gst-47",
+      "family": "dev4-gst-47",
+      "type": "direct_lookup",
+      "question": "Under the Karnataka Goods and Services Tax Act, 2017, when the proper officer finds a claimed refund refundable, where is the amount so determined credited?",
+      "expectedFacts": [
+        "Fund referred to in section 57"
+      ],
+      "acceptableDocuments": [
+        "legal_de3591fa6d149a1951eb2c35"
+      ],
+      "note": "Sampled provision #47: THE KARNATAKA GOODS AND SERVICES TAX ACT, 2017, page 73.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_de3591fa6d149a1951eb2c35, page 73"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-gst-48",
+      "family": "dev4-gst-48",
+      "type": "direct_lookup",
+      "question": "Under the CGST Rules, in which form is the certificate of provisional registration made available on enrolment?",
+      "expectedFacts": [
+        "FORM GST REG-25"
+      ],
+      "acceptableDocuments": [
+        "legal_256425fa01becdffdb0f59c2",
+        "legal_3b24ac30261a32e0c2f46a7b",
+        "legal_5f4ca76fbb7d69a7e45baa11",
+        "legal_6525b7fa41c3c02978492db1",
+        "legal_6b1ba9b32fe156dc23e8a598",
+        "legal_6bac6f8b3d58b8a1a3f73088",
+        "legal_78c4e71cff8559beae3fb8bc",
+        "legal_9b5ae908fae791b25f903795",
+        "legal_c9bf46f083014f6a40c6e5f7",
+        "legal_cc14c9ecc7d5c7061db3f6a8",
+        "legal_dedba1fab592cc056a118864",
+        "legal_e23e3e8d2d4ea211f30860b1"
+      ],
+      "note": "Sampled provision #48: 18052021-CGST-Rules-2017-Part-B-Forms.pdf, page 79.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_9b5ae908fae791b25f903795, page 79"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-gst-49",
+      "family": "dev4-gst-49",
+      "type": "direct_lookup",
+      "question": "Under the CGST Rules, what must the Appellate Authority or Appellate Tribunal do before admitting evidence in an appeal?",
+      "expectedFacts": [
+        "records in writing the reasons"
+      ],
+      "acceptableDocuments": [
+        "legal_01064e47c2f1c997e6597ec7",
+        "legal_01611780cce6015a8a8aa5ba",
+        "legal_1ded0b167e5ee5f27fa2afd4",
+        "legal_2749c6a929b2d68341f8a276",
+        "legal_2a5d2e59022ac1a5e7ce898a",
+        "legal_3ae742d1f27dd7bd10d7bd49",
+        "legal_483c56f0d2a5e674348c617c",
+        "legal_5262dff288c5db3f4bd6b6e5",
+        "legal_5516a0d93a6b767213bd4b14",
+        "legal_5c0d8b0c504a518451417048",
+        "legal_5c9739664b2a304ae54e1a82",
+        "legal_5d6d20ff301aedf16d988bc3",
+        "legal_828925ae96dffe1d17bb179a",
+        "legal_93a378e34cad271eef0bfed2",
+        "legal_9b617a6503706f98bf3e560b",
+        "legal_be7dcefe7b22683ef765fcdc",
+        "legal_f8a15a34eaa40671ad717689",
+        "legal_fea0f15e22d9a9524a0deb44"
+      ],
+      "note": "Sampled provision #49: 20082020_CGST-Rules-2017-Part-A-Rules.pdf, page 122.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_3ae742d1f27dd7bd10d7bd49, page 122"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-gst-50",
+      "family": "dev4-gst-50",
+      "type": "direct_lookup",
+      "question": "When does the Maharashtra Goods and Services Tax (Compensation to the Local Authorities) Act, 2017 come into force?",
+      "expectedFacts": [
+        "State Government",
+        "Official Gazette"
+      ],
+      "acceptableDocuments": [
+        "legal_e2d7cdc987fd5ada319123d2"
+      ],
+      "note": "Sampled provision #50: The Maharashtra Goods and Services Tax (Compensation to the Local Authorities) Act, 2017, page 3.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_e2d7cdc987fd5ada319123d2, page 3"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-gst-52",
+      "family": "dev4-gst-52",
+      "type": "direct_lookup",
+      "question": "Under the CGST Rules, in which form must a registered person furnish the final return under section 45?",
+      "expectedFacts": [
+        "FORM GSTR-10"
+      ],
+      "acceptableDocuments": [
+        "legal_01064e47c2f1c997e6597ec7",
+        "legal_01611780cce6015a8a8aa5ba",
+        "legal_1ded0b167e5ee5f27fa2afd4",
+        "legal_2405bdc0fdf85351963c2cab",
+        "legal_2749c6a929b2d68341f8a276",
+        "legal_2a5d2e59022ac1a5e7ce898a",
+        "legal_3ae742d1f27dd7bd10d7bd49",
+        "legal_3be95a3de08b937e65ed3eb7",
+        "legal_483c56f0d2a5e674348c617c",
+        "legal_5262dff288c5db3f4bd6b6e5",
+        "legal_5516a0d93a6b767213bd4b14",
+        "legal_5c0d8b0c504a518451417048",
+        "legal_5c9739664b2a304ae54e1a82",
+        "legal_5d6d20ff301aedf16d988bc3",
+        "legal_828925ae96dffe1d17bb179a",
+        "legal_93a378e34cad271eef0bfed2",
+        "legal_9b617a6503706f98bf3e560b",
+        "legal_be7dcefe7b22683ef765fcdc",
+        "legal_f8a15a34eaa40671ad717689",
+        "legal_fea0f15e22d9a9524a0deb44"
+      ],
+      "note": "Sampled provision #52: 01062021-CGST-Rules-2017-Part-A-Rules.pdf, page 85.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_5c9739664b2a304ae54e1a82, page 85"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-gst-55",
+      "family": "dev4-gst-55",
+      "type": "direct_lookup",
+      "question": "According to the GST practitioner FAQs, what must an applicant have ready before applying for enrolment?",
+      "expectedFacts": [
+        "prescribed documents",
+        "all mandatory fields"
+      ],
+      "acceptableDocuments": [
+        "legal_8c9e40e50d78244f25cb6237"
+      ],
+      "note": "Sampled provision #55: faqs-gst-practitioner.pdf, page 5.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_8c9e40e50d78244f25cb6237, page 5"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-gst-56",
+      "family": "dev4-gst-56",
+      "type": "direct_lookup",
+      "question": "Under the GST valuation rules, where goods are intended for further supply as such by the recipient, what value may the supplier opt for?",
+      "expectedFacts": [
+        "ninety percent"
+      ],
+      "acceptableDocuments": [
+        "legal_f5d607b3e9f84cbefce269e5"
+      ],
+      "note": "Sampled provision #56: valuation-gst-rules-17052017.pdf, page 1.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_f5d607b3e9f84cbefce269e5, page 1"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-trademarks-59",
+      "family": "dev4-trademarks-59",
+      "type": "direct_lookup",
+      "question": "Under the Trade Marks Act, 1999, what is the punishment for using words at a place of business suggesting that it is officially connected with the Trade Marks Office?",
+      "expectedFacts": [
+        "two years"
+      ],
+      "acceptableDocuments": [
+        "legal_07aa58f3262a4d764c087577"
+      ],
+      "note": "Sampled provision #59: Trade Marks Act 1999, page 38.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_07aa58f3262a4d764c087577, page 38"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-trademarks-60",
+      "family": "dev4-trademarks-60",
+      "type": "direct_lookup",
+      "question": "According to the draft Manual of Trade Marks Practice and Procedure, how long before the hearing date is the hearing notice sent?",
+      "expectedFacts": [
+        "15 days"
+      ],
+      "acceptableDocuments": [
+        "legal_76b2cfb0231695467e3c130e"
+      ],
+      "note": "Sampled provision #60: Draft manual of Trademarks Practice and Procedure inviting Comments/Suggestion, page 78.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_76b2cfb0231695467e3c130e, page 78"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-trademarks-62",
+      "family": "dev4-trademarks-62",
+      "type": "direct_lookup",
+      "question": "Under the Trade Marks Rules, 2002, what must the Registrar do with an instrument produced as proof of title that is not properly stamped?",
+      "expectedFacts": [
+        "impound",
+        "Indian Stamp Act, 1899"
+      ],
+      "acceptableDocuments": [
+        "legal_537d7444982d6b409452c8be"
+      ],
+      "note": "Sampled provision #62: Trade Marks Rules 2002, Forms & Fee, page 32.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_537d7444982d6b409452c8be, page 32"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-ibbi-63",
+      "family": "dev4-ibbi-63",
+      "type": "direct_lookup",
+      "question": "Under the CIRP Regulations, while approving a resolution plan, what must the committee of creditors specify for the purposes of regulation 38(1)?",
+      "expectedFacts": [
+        "amounts payable from resources"
+      ],
+      "acceptableDocuments": [
+        "legal_087acc74123f87be62aba65d",
+        "legal_26fe84a326b8d39ca213ca08",
+        "legal_271f84162290a18f64739740",
+        "legal_2cb9430e783ccc570d592f8b",
+        "legal_31473f46211a26329c43a704",
+        "legal_374f6c130f037083bafc69ff",
+        "legal_42a475eb8447a50556c8a79a",
+        "legal_448f06cc926c4ecd562d971f",
+        "legal_734226e387bae4fc5ecfc0e3",
+        "legal_741f3c5a69d315e9370abd89",
+        "legal_7a09b18351bcb42cdfc550c3",
+        "legal_874d47e4660b66962c65e729",
+        "legal_8e5e7f115b1f1dd718504b02",
+        "legal_95b5f039fe174a422034733c",
+        "legal_98c8a8f5a60c027dfc23e48b",
+        "legal_a2a1b6c6c3a99194118f9466",
+        "legal_a86919f6399c5e4fb515efbe",
+        "legal_bc2161127cfdec4755b9530d",
+        "legal_c10b54e4567d5bb5a4d8cfb1",
+        "legal_c77c3a9c6c37a538c2661b03",
+        "legal_d2ec9d454e834c97c822880a",
+        "legal_dc5313f9669b10436bdff7a9",
+        "legal_decd9f4e3ed292e8ce773ead",
+        "legal_e27fccef5e68817b9fd965c6",
+        "legal_e35d3f52a66b4baf5ec1f4f4",
+        "legal_e50110cb4ba50f2fd96b7d29",
+        "legal_e7399e7a058026291eca4342",
+        "legal_f088ccf9da67ec596b85aee6",
+        "legal_f8ef9aac5e38d414e613afe2",
+        "legal_fdd2b2815bea3f6e281d6583",
+        "legal_ff5ccfc012447c3c54e070ce"
+      ],
+      "note": "Sampled provision #63: IBBI (Insolvency Resolution Process for Corporate Persons) Regulations, 2016 (Amended upto 12.02.2020), page 37.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_c10b54e4567d5bb5a4d8cfb1, page 37"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-ibbi-64",
+      "family": "dev4-ibbi-64",
+      "type": "direct_lookup",
+      "question": "Under IBBI's directions on the pre-registration educational course for insolvency professionals, for at least how many hours must IPAs deliver the course?",
+      "expectedFacts": [
+        "50 hours"
+      ],
+      "acceptableDocuments": [
+        "legal_af6b033e66706105d3a6c1d9"
+      ],
+      "note": "Sampled provision #64: Pre-registration Educational Course under the IBBI (Insolvency Professional) Regulations, 2016, page 1.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_af6b033e66706105d3a6c1d9, page 1"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-ibbi-65",
+      "family": "dev4-ibbi-65",
+      "type": "direct_lookup",
+      "question": "Under the CIRP Regulations, which insolvency professional does the interim resolution professional select as the authorised representative of a class of creditors?",
+      "expectedFacts": [
+        "highest number of financial creditors",
+        "Form CA"
+      ],
+      "acceptableDocuments": [
+        "legal_087acc74123f87be62aba65d",
+        "legal_26fe84a326b8d39ca213ca08",
+        "legal_271f84162290a18f64739740",
+        "legal_2cb9430e783ccc570d592f8b",
+        "legal_31473f46211a26329c43a704",
+        "legal_374f6c130f037083bafc69ff",
+        "legal_42a475eb8447a50556c8a79a",
+        "legal_448f06cc926c4ecd562d971f",
+        "legal_734226e387bae4fc5ecfc0e3",
+        "legal_741f3c5a69d315e9370abd89",
+        "legal_7a09b18351bcb42cdfc550c3",
+        "legal_874d47e4660b66962c65e729",
+        "legal_8e5e7f115b1f1dd718504b02",
+        "legal_95b5f039fe174a422034733c",
+        "legal_98c8a8f5a60c027dfc23e48b",
+        "legal_a2a1b6c6c3a99194118f9466",
+        "legal_a86919f6399c5e4fb515efbe",
+        "legal_bc2161127cfdec4755b9530d",
+        "legal_c10b54e4567d5bb5a4d8cfb1",
+        "legal_c77c3a9c6c37a538c2661b03",
+        "legal_d2ec9d454e834c97c822880a",
+        "legal_dc5313f9669b10436bdff7a9",
+        "legal_decd9f4e3ed292e8ce773ead",
+        "legal_e27fccef5e68817b9fd965c6",
+        "legal_e35d3f52a66b4baf5ec1f4f4",
+        "legal_e50110cb4ba50f2fd96b7d29",
+        "legal_e7399e7a058026291eca4342",
+        "legal_f8ef9aac5e38d414e613afe2",
+        "legal_fdd2b2815bea3f6e281d6583"
+      ],
+      "note": "Sampled provision #65: IBBI (Insolvency Resolution Process for Corporate Persons) Regulations, 2016 (Amended upto 14.06.2022), page 15.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_decd9f4e3ed292e8ce773ead, page 15"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-ibbi-67",
+      "family": "dev4-ibbi-67",
+      "type": "direct_lookup",
+      "question": "Under the IBBI model bye-laws for insolvency professional agencies, what is the tenure of a managing director of the agency?",
+      "expectedFacts": [
+        "three years",
+        "five years"
+      ],
+      "acceptableDocuments": [
+        "legal_163280732e890caad1950425",
+        "legal_21cb7a50fc6a4a448175edba",
+        "legal_23644dec11559cb50cd06b4f",
+        "legal_34a9f63ef0d8e4051669ead7",
+        "legal_467be30b0b16aacc04b99ccc",
+        "legal_54a5b5f54c5654e49084e3f6",
+        "legal_6c7025fac34b520814486add",
+        "legal_b744e9e297dd944650dd5e83",
+        "legal_bcc578c1622c061e9622f6e7",
+        "legal_ebae7ea83c927d957add121e"
+      ],
+      "note": "Sampled provision #67: IBBI (Model Bye-Laws and Governing Board of Insolvency Professional Agencies) Regulations, 2016 (Amended upto 13-05-2026), page 5.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_163280732e890caad1950425, page 5"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-ibbi-68",
+      "family": "dev4-ibbi-68",
+      "type": "direct_lookup",
+      "question": "Under the IBBI model bye-laws for insolvency professional agencies, who sits on the Appellate Panel constituted by the Governing Board?",
+      "expectedFacts": [
+        "one independent director",
+        "one member nominated by the Board"
+      ],
+      "acceptableDocuments": [
+        "legal_78765e2f2dcf8db606760623"
+      ],
+      "note": "Sampled provision #68: Insolvency and Bankruptcy Board of India (Model Bye-Laws and Governing Board of Insolvency Professional Agencies) Regulations, 2016., page 18.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_78765e2f2dcf8db606760623, page 18"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-ibbi-69",
+      "family": "dev4-ibbi-69",
+      "type": "direct_lookup",
+      "question": "Under the CIRP Regulations, above what asset size must the resolution professional prepare a strategy for marketing the corporate debtor's assets?",
+      "expectedFacts": [
+        "one hundred crore rupees"
+      ],
+      "acceptableDocuments": [
+        "legal_087acc74123f87be62aba65d",
+        "legal_26fe84a326b8d39ca213ca08",
+        "legal_271f84162290a18f64739740",
+        "legal_2cb9430e783ccc570d592f8b",
+        "legal_374f6c130f037083bafc69ff",
+        "legal_741f3c5a69d315e9370abd89",
+        "legal_874d47e4660b66962c65e729",
+        "legal_8e5e7f115b1f1dd718504b02",
+        "legal_95b5f039fe174a422034733c",
+        "legal_a2a1b6c6c3a99194118f9466",
+        "legal_bc2161127cfdec4755b9530d",
+        "legal_d2ec9d454e834c97c822880a",
+        "legal_e27fccef5e68817b9fd965c6",
+        "legal_f8ef9aac5e38d414e613afe2",
+        "legal_fdd2b2815bea3f6e281d6583"
+      ],
+      "note": "Sampled provision #69: IBBI (Insolvency Resolution Process for Corporate Persons) Regulations, 2016 (Amended upto 20-05-2026), page 53.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_f8ef9aac5e38d414e613afe2, page 53"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-ibbi-70",
+      "family": "dev4-ibbi-70",
+      "type": "direct_lookup",
+      "question": "Under the CIRP Regulations, when must the resolution professional revise the amounts of claims admitted?",
+      "expectedFacts": [
+        "additional information warranting such revision"
+      ],
+      "acceptableDocuments": [
+        "legal_087acc74123f87be62aba65d",
+        "legal_26fe84a326b8d39ca213ca08",
+        "legal_271f84162290a18f64739740",
+        "legal_2cb9430e783ccc570d592f8b",
+        "legal_31473f46211a26329c43a704",
+        "legal_374f6c130f037083bafc69ff",
+        "legal_42a475eb8447a50556c8a79a",
+        "legal_448f06cc926c4ecd562d971f",
+        "legal_734226e387bae4fc5ecfc0e3",
+        "legal_741f3c5a69d315e9370abd89",
+        "legal_7716cfbb2e5a595dfa13f9a0",
+        "legal_7a09b18351bcb42cdfc550c3",
+        "legal_874d47e4660b66962c65e729",
+        "legal_89cf91cc884a398adb1ff6fd",
+        "legal_8e5e7f115b1f1dd718504b02",
+        "legal_95b5f039fe174a422034733c",
+        "legal_98c8a8f5a60c027dfc23e48b",
+        "legal_a2a1b6c6c3a99194118f9466",
+        "legal_a86919f6399c5e4fb515efbe",
+        "legal_bc2161127cfdec4755b9530d",
+        "legal_c10b54e4567d5bb5a4d8cfb1",
+        "legal_c77c3a9c6c37a538c2661b03",
+        "legal_d2ec9d454e834c97c822880a",
+        "legal_dc5313f9669b10436bdff7a9",
+        "legal_decd9f4e3ed292e8ce773ead",
+        "legal_e27fccef5e68817b9fd965c6",
+        "legal_e35d3f52a66b4baf5ec1f4f4",
+        "legal_e50110cb4ba50f2fd96b7d29",
+        "legal_e7399e7a058026291eca4342",
+        "legal_f088ccf9da67ec596b85aee6",
+        "legal_f8ef9aac5e38d414e613afe2",
+        "legal_fdd2b2815bea3f6e281d6583",
+        "legal_ff5ccfc012447c3c54e070ce"
+      ],
+      "note": "Sampled provision #70: IBBI (Insolvency Resolution Process for Corporate Persons) Regulations, 2016 (Amended upto 03.04.2025), page 18.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_a2a1b6c6c3a99194118f9466, page 18"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-ibbi-71",
+      "family": "dev4-ibbi-71",
+      "type": "direct_lookup",
+      "question": "Under the IBBI (Liquidation Process) Regulations, what interest applies to payments made after thirty days?",
+      "expectedFacts": [
+        "12%"
+      ],
+      "acceptableDocuments": [
+        "legal_013dc208425ba7ad6b2f79cb",
+        "legal_082da7969e2218d69ddb65d8",
+        "legal_0b219da311d021ff96d17ddb",
+        "legal_1376c653136bd3c432798125",
+        "legal_266f1377b5655aa84b87622d",
+        "legal_2b4b8903b52b6b99d9feb124",
+        "legal_33553dbccf325d150278b391",
+        "legal_3b02ef4be8661f871146a95d",
+        "legal_425c7aca879610d2f32bf7d3",
+        "legal_6fd2f762a6d601b571a8ca16",
+        "legal_712324625977554ac3ea8336",
+        "legal_80a5782049f984f61d992548",
+        "legal_849fa7d51913dd8fd8a3ef4b",
+        "legal_89b6dd3a53a10db0d1d8524a",
+        "legal_932893781e874dc7f2f196fa",
+        "legal_a87b21a0712edd37a41c0782",
+        "legal_c119af02510b2ab297c38611",
+        "legal_cbf9622da606dfece89f7aa4",
+        "legal_f4262b971a5661da13591a38",
+        "legal_f984c02522671bf642604032"
+      ],
+      "note": "Sampled provision #71: IBBI (Liquidation Process) Regulations, 2016 (Amended upto 02-06-2026), page 51.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_712324625977554ac3ea8336, page 51"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-ibbi-72",
+      "family": "dev4-ibbi-72",
+      "type": "direct_lookup",
+      "question": "Under IBBI's circular on the modification utility for CIRP forms, is a fee payable if an insolvency professional modifies a form before its due date?",
+      "expectedFacts": [
+        "no fee shall be applicable"
+      ],
+      "acceptableDocuments": [
+        "legal_b845472a5042a42ae4352a77"
+      ],
+      "note": "Sampled provision #72: Circular- Introduction of Modification Utility & Commencement of levy of fee for delayed filing of Forms under Regulation 40B of the CIRP Regulations, page 1.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_b845472a5042a42ae4352a77, page 1"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-ibbi-73",
+      "family": "dev4-ibbi-73",
+      "type": "direct_lookup",
+      "question": "Under the Insolvency and Bankruptcy Code, 2016, in which newspapers must the notice be published in the state where the debtor resides, and where else must it be put up?",
+      "expectedFacts": [
+        "one English and one vernacular newspaper",
+        "premises of the Adjudicating Authority"
+      ],
+      "acceptableDocuments": [
+        "legal_9947ee636a425f4468e6a8d5",
+        "legal_ad096739006d213252534b91",
+        "legal_e402ef3843e853c504c7dda1",
+        "legal_e6eb19b921aeecfd88e47e68",
+        "legal_f0ed6353d3ad61805b828418",
+        "legal_f99be52c9836c2e7fb46f63f",
+        "legal_fa46e849cd1da1118aeb43d8"
+      ],
+      "note": "Sampled provision #73: The Insolvency and Bankruptcy Code, 2016 (Upto 13.03.2020), page 84.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_f0ed6353d3ad61805b828418, page 84"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-ibbi-74",
+      "family": "dev4-ibbi-74",
+      "type": "direct_lookup",
+      "question": "Under the IBBI regulations on insolvency resolution for personal guarantors to corporate debtors, what voting share must the requesting creditors hold for the resolution professional to convene a meeting?",
+      "expectedFacts": [
+        "thirty-three percent"
+      ],
+      "acceptableDocuments": [
+        "legal_26e01ba0e7b4701e29ddc626",
+        "legal_8759ed16f724b1aa358463a6",
+        "legal_953102f118d0b9c79452391a",
+        "legal_9744ed85025d0ab964266ec0",
+        "legal_afbfbb03ad7349c9d892039c"
+      ],
+      "note": "Sampled provision #74: IBBI (Insolvency Resolution Process for Personal Guarantors to Corporate Debtors) Regulations, 2019 (Amended upto 20-11-2025), page 4.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_9744ed85025d0ab964266ec0, page 4"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-ibbi-75",
+      "family": "dev4-ibbi-75",
+      "type": "direct_lookup",
+      "question": "Under the IBBI (Information Utilities) Regulations, 2017, what is the most of the paid-up equity share capital or voting power that any person may hold in an information utility?",
+      "expectedFacts": [
+        "ten per cent"
+      ],
+      "acceptableDocuments": [
+        "legal_6a75f4a776cbfb706471149e",
+        "legal_72e788a0cde946c805ae9bc5",
+        "legal_73e67426b1b6d6c02fd91474",
+        "legal_8d2408466f3103d81f74abbe",
+        "legal_bbd124deb420a9b570de3926",
+        "legal_c5452892e0144ddc19550224",
+        "legal_f7819ef4d95cf860c2756822"
+      ],
+      "note": "Sampled provision #75: IBBI (Information Utilities) Regulations, 2017 (Amended upto 13.11.2020), page 8.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_6a75f4a776cbfb706471149e, page 8"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-rbi-fema-83",
+      "family": "dev4-rbi-fema-83",
+      "type": "direct_lookup",
+      "question": "Under the Foreign Exchange Management (Authorised Persons) Regulations, 2026, what must an applicant under investigation by the Directorate of Enforcement furnish, and how recent must it be?",
+      "expectedFacts": [
+        "No Objection Certificate",
+        "thirty days"
+      ],
+      "acceptableDocuments": [
+        "legal_48b41593dc2ff432869257ad",
+        "legal_6f3eb4a4612efcee5fe6c048"
+      ],
+      "note": "Sampled provision #83: Foreign Exchange Management (Authorised Persons) Regulations, 2026, page 4.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_48b41593dc2ff432869257ad, page 4"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-rbi-fema-84",
+      "family": "dev4-rbi-fema-84",
+      "type": "direct_lookup",
+      "question": "When did the Foreign Exchange Management (Realisation, Repatriation and Surrender of Foreign Exchange) Regulations, 2015 come into force?",
+      "expectedFacts": [
+        "publication in the Official Gazette"
+      ],
+      "acceptableDocuments": [
+        "legal_cce86ca7570da680b441a891"
+      ],
+      "note": "Sampled provision #84: Foreign Exchange Management (Realisation, Repatriation and Surrender of Foreign Exchange) Regulations, 2015, page 1.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_cce86ca7570da680b441a891, page 1"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-rbi-fema-85",
+      "family": "dev4-rbi-fema-85",
+      "type": "direct_lookup",
+      "question": "Under the FEMA Non-debt Instruments Rules, 2019, which law governs a sponsor's investment limit in an asset reconstruction company?",
+      "expectedFacts": [
+        "Securitisation and Reconstruction of Financial Assets"
+      ],
+      "acceptableDocuments": [
+        "legal_171e14971273fa7b6e746f39",
+        "legal_bbad4a0fcaa89698c32b15ea"
+      ],
+      "note": "Sampled provision #85: Foreign Exchange Management (Non-debt Instruments) Rules, 2019, page 90.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_bbad4a0fcaa89698c32b15ea, page 90"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-rbi-fema-87",
+      "family": "dev4-rbi-fema-87",
+      "type": "direct_lookup",
+      "question": "Under the Foreign Exchange Management (Debt Instruments) Regulations, 2019, how must an FPI pay for the instruments it buys?",
+      "expectedFacts": [
+        "inward remittance from abroad",
+        "Special Non-Resident Rupee"
+      ],
+      "acceptableDocuments": [
+        "legal_30a104b89bf8c6b817e0aa23"
+      ],
+      "note": "Sampled provision #87: Foreign Exchange Management (Debt Instruments) Regulations, 2019, page 7.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_30a104b89bf8c6b817e0aa23, page 7"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-rbi-fema-88",
+      "family": "dev4-rbi-fema-88",
+      "type": "direct_lookup",
+      "question": "Under the Foreign Exchange Management (Borrowing and Lending) Regulations, 2018, which Act gives 'International Financial Service Centre' its meaning?",
+      "expectedFacts": [
+        "International Financial Services Centres Authority Act, 2019"
+      ],
+      "acceptableDocuments": [
+        "legal_1f38cea90b8393559c054f13",
+        "legal_fb10dddb789511e7dddfcbb5"
+      ],
+      "note": "Sampled provision #88: Foreign Exchange Management (Borrowing and Lending) Regulations, 2018, page 4.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_fb10dddb789511e7dddfcbb5, page 4"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-rbi-fema-89",
+      "family": "dev4-rbi-fema-89",
+      "type": "direct_lookup",
+      "question": "Under the FEMA Non-debt Instruments Rules, 2019, within what time must an individual person resident outside India bring trades causing a breach to the notice of the depositories and the company?",
+      "expectedFacts": [
+        "seven trading days"
+      ],
+      "acceptableDocuments": [
+        "legal_0abb3bc4163913463c71d89f",
+        "legal_171e14971273fa7b6e746f39",
+        "legal_9b55556808456b8e639a6a40"
+      ],
+      "note": "Sampled provision #89: Foreign Exchange Management (Non-debt Instruments) Rules, 2019, page 7.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_0abb3bc4163913463c71d89f, page 7"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-rbi-fema-90",
+      "family": "dev4-rbi-fema-90",
+      "type": "direct_lookup",
+      "question": "Under the Foreign Exchange (Compounding Proceedings) Rules, 2024, what must accompany the compounding application form?",
+      "expectedFacts": [
+        "memorandum of contravention"
+      ],
+      "acceptableDocuments": [
+        "legal_8e79b24c9ce5cb91fdb9c6e0",
+        "legal_c8ea7d8aad51374c4257ea8f",
+        "legal_d4fcfb146ba9feb5b9f8e186"
+      ],
+      "note": "Sampled provision #90: Foreign Exchange (Compounding Proceedings) Rules, 2024, page 1.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_c8ea7d8aad51374c4257ea8f, page 1"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-rbi-fema-91",
+      "family": "dev4-rbi-fema-91",
+      "type": "direct_lookup",
+      "question": "Under the Foreign Exchange Management (Mode of Payment and Reporting of Non-Debt Instruments) Regulations, 2019, apart from funds held in NRE/FCNR(B)/NRO accounts, how may the consideration be paid?",
+      "expectedFacts": [
+        "inward remittance from abroad"
+      ],
+      "acceptableDocuments": [
+        "legal_98a14d6a3795514652bcfa42",
+        "legal_d4933d0d113b158fd227128b"
+      ],
+      "note": "Sampled provision #91: Foreign Exchange Management (Mode of Payment and Reporting of Non-Debt Instruments) Regulations, 2019, page 9.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_98a14d6a3795514652bcfa42, page 9"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-rbi-fema-92",
+      "family": "dev4-rbi-fema-92",
+      "type": "direct_lookup",
+      "question": "Under the Foreign Exchange Management (Guarantees) Regulations, 2026, how is a guarantee reported if it is issued and modified within the same reporting period?",
+      "expectedFacts": [
+        "two separate guarantees"
+      ],
+      "acceptableDocuments": [
+        "legal_0f22c262b160f34d71690b2b",
+        "legal_b37ceb58531c8b683f633097",
+        "legal_d338de11f0e7b16d3e26caa7"
+      ],
+      "note": "Sampled provision #92: Foreign Exchange Management (Guarantees) Regulations, 2026, page 10.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_0f22c262b160f34d71690b2b, page 10"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-rbi-fema-93",
+      "family": "dev4-rbi-fema-93",
+      "type": "direct_lookup",
+      "question": "Under the Foreign Exchange Management (Authorised Persons) Regulations, 2026, under which laws must the applicant be registered as a company?",
+      "expectedFacts": [
+        "Companies Act, 1956",
+        "Registration of Companies (Sikkim) Act, 1961"
+      ],
+      "acceptableDocuments": [
+        "legal_48b41593dc2ff432869257ad",
+        "legal_6f3eb4a4612efcee5fe6c048"
+      ],
+      "note": "Sampled provision #93: Foreign Exchange Management (Authorised Persons) Regulations, 2026, page 14.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_6f3eb4a4612efcee5fe6c048, page 14"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-rbi-fema-95",
+      "family": "dev4-rbi-fema-95",
+      "type": "direct_lookup",
+      "question": "Under the FEMA Cross Border Merger Regulations, 2018, how must the Indian company's guarantees or outstanding borrowings that become liabilities of the resultant company be repaid?",
+      "expectedFacts": [
+        "Scheme sanctioned by the NCLT"
+      ],
+      "acceptableDocuments": [
+        "legal_1487511e33ed30b762431d97"
+      ],
+      "note": "Sampled provision #95: Foreign Exchange Management (Cross Border Merger) Regulations, 2018, page 7.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_1487511e33ed30b762431d97, page 7"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-rbi-fema-97",
+      "family": "dev4-rbi-fema-97",
+      "type": "direct_lookup",
+      "question": "Under the Foreign Exchange Management (Overseas Investment) Rules, 2022, what meaning does 'net worth' carry?",
+      "expectedFacts": [
+        "clause (57) of section 2"
+      ],
+      "acceptableDocuments": [
+        "legal_58100faf836b9d89b878ea2e",
+        "legal_5f2098b0ef3ca33400aacfdc"
+      ],
+      "note": "Sampled provision #97: Foreign Exchange Management (Overseas Investment) Rules, 2022, page 16.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_58100faf836b9d89b878ea2e, page 16"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-income-tax-100",
+      "family": "dev4-income-tax-100",
+      "type": "direct_lookup",
+      "question": "Under the Income-tax Act, 2025, what is a 'special purpose vehicle' in relation to a business trust?",
+      "expectedFacts": [
+        "Indian company",
+        "controlling interest"
+      ],
+      "acceptableDocuments": [
+        "legal_d54a0ed6a91673d1a4fbcef9"
+      ],
+      "note": "Sampled provision #100: Income-tax Act, 2025 as amended by Finance Act, 2026, page 631.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_d54a0ed6a91673d1a4fbcef9, page 631"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-income-tax-101",
+      "family": "dev4-income-tax-101",
+      "type": "direct_lookup",
+      "question": "Under the Income-tax Rules, 2026, by when must an Infrastructure Debt Fund file its return of income?",
+      "expectedFacts": [
+        "due date specified in section 263(1)(c)"
+      ],
+      "acceptableDocuments": [
+        "legal_2f862294becce46f05c26661"
+      ],
+      "note": "Sampled provision #101: Income-tax Rules, 2026, page 370.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_2f862294becce46f05c26661, page 370"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-income-tax-102",
+      "family": "dev4-income-tax-102",
+      "type": "direct_lookup",
+      "question": "Under the Income-tax Act, 1961, where do 'Finance Company' and 'Finance Unit' take their meaning from?",
+      "expectedFacts": [
+        "clauses (e) and (f)",
+        "(Finance Company) Regulations, 2021"
+      ],
+      "acceptableDocuments": [
+        "legal_ecdd7ea6ef58415848a0bca8"
+      ],
+      "note": "Sampled provision #102: Income-tax Act, 1961 as amended by Finance Act, 2026, page 14.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_ecdd7ea6ef58415848a0bca8, page 14"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": false,
+      "id": "dev4-income-tax-103",
+      "family": "dev4-income-tax-103",
+      "type": "direct_lookup",
+      "question": "Under the Income Tax Act, 2025, how and by when must an assessee under the section 58 presumptive taxation scheme pay advance tax?",
+      "expectedFacts": [
+        "single instalment",
+        "15 March"
+      ],
+      "acceptableDocuments": [
+        "legal_cf1d4ad8e7c7bc144dae8102"
+      ],
+      "note": "Sampled provision #103: FAQs on Interplay and Transition from the Income Tax Act, 1961 to the Income Tax Act, 2025, page 21.",
+      "provenance": {
+        "source": "full-corpus-index",
+        "locators": [
+          "legal_cf1d4ad8e7c7bc144dae8102, page 21"
+        ],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Provision chosen by seeded random sampling; question written for it; facts matched verbatim in the sampled page; accepted documents are every version of the same instrument containing the facts (computed mechanically).",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-used-car-registration-transfer",
+      "family": "dev4-refusal-used-car-registration-transfer",
+      "type": "insufficient_evidence",
+      "question": "How do I transfer the registration certificate of a second-hand car bought from another state?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Motor vehicle registration is outside the corpus; only the word 'registration' overlaps.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Motor vehicle registration is outside the corpus; only the word 'registration' overlaps.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-municipal-property-tax",
+      "family": "dev4-refusal-municipal-property-tax",
+      "type": "insufficient_evidence",
+      "question": "How is property tax on a residential flat calculated by the Pune Municipal Corporation?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Municipal property tax is not income tax or GST.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Municipal property tax is not income tax or GST.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-housing-society-committee-disqualification",
+      "family": "dev4-refusal-housing-society-committee-disqualification",
+      "type": "insufficient_evidence",
+      "question": "Can a managing committee member of a cooperative housing society in Maharashtra be disqualified for not paying maintenance?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Cooperative societies law is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Cooperative societies law is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-factory-weekly-hours",
+      "family": "dev4-refusal-factory-weekly-hours",
+      "type": "insufficient_evidence",
+      "question": "How many hours a week can an adult worker be made to work in a factory?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Labour and employment law is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Labour and employment law is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-consumer-complaint-time-limit",
+      "family": "dev4-refusal-consumer-complaint-time-limit",
+      "type": "insufficient_evidence",
+      "question": "Within how many years must I file a complaint before the District Consumer Commission?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Consumer protection law is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Consumer protection law is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-rera-project-registration",
+      "family": "dev4-refusal-rera-project-registration",
+      "type": "insufficient_evidence",
+      "question": "Must a builder register a housing project with RERA before advertising flats for sale?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Real estate regulation (RERA) is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Real estate regulation (RERA) is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-mutual-divorce-waiting-period",
+      "family": "dev4-refusal-mutual-divorce-waiting-period",
+      "type": "insufficient_evidence",
+      "question": "What is the waiting period for a divorce by mutual consent under the Hindu Marriage Act?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Family law is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Family law is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-tenant-eviction-notice",
+      "family": "dev4-refusal-tenant-eviction-notice",
+      "type": "insufficient_evidence",
+      "question": "How much notice must a landlord give before evicting a tenant in Delhi?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Rent and tenancy law is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Rent and tenancy law is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-home-bakery-fssai-licence",
+      "family": "dev4-refusal-home-bakery-fssai-licence",
+      "type": "insufficient_evidence",
+      "question": "Does a home bakery need an FSSAI licence or only a registration?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Food safety licensing is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Food safety licensing is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-criminal-defamation-punishment",
+      "family": "dev4-refusal-criminal-defamation-punishment",
+      "type": "insufficient_evidence",
+      "question": "What is the punishment for criminal defamation in India?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Criminal law is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Criminal law is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-electricity-theft-penalty",
+      "family": "dev4-refusal-electricity-theft-penalty",
+      "type": "insufficient_evidence",
+      "question": "What is the penalty for electricity theft under the Electricity Act, 2003?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Electricity law is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Electricity law is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-society-registration-documents",
+      "family": "dev4-refusal-society-registration-documents",
+      "type": "insufficient_evidence",
+      "question": "What documents are needed to register a society under the Societies Registration Act, 1860?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Registration of societies is outside the corpus; it is not company or LLP registration.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Registration of societies is outside the corpus; it is not company or LLP registration.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-child-passport-documents",
+      "family": "dev4-refusal-child-passport-documents",
+      "type": "insufficient_evidence",
+      "question": "What documents does my child need for a first passport?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Passport services are outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Passport services are outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-rti-no-reply",
+      "family": "dev4-refusal-rti-no-reply",
+      "type": "insufficient_evidence",
+      "question": "What can I do if a government office does not answer my RTI request within 30 days?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Right to information law is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Right to information law is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-aadhaar-address-update",
+      "family": "dev4-refusal-aadhaar-address-update",
+      "type": "insufficient_evidence",
+      "question": "How do I update the address on my Aadhaar card?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Aadhaar is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Aadhaar is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-learner-licence-driving-test",
+      "family": "dev4-refusal-learner-licence-driving-test",
+      "type": "insufficient_evidence",
+      "question": "How soon after getting a learner's licence can I take the driving test?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Driving licences are outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Driving licences are outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-special-marriage-registration",
+      "family": "dev4-refusal-special-marriage-registration",
+      "type": "insufficient_evidence",
+      "question": "How do I register my marriage under the Special Marriage Act?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Marriage registration is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Marriage registration is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-will-witnesses",
+      "family": "dev4-refusal-will-witnesses",
+      "type": "insufficient_evidence",
+      "question": "How many witnesses does a will need to be valid?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Succession law is outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Succession law is outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-police-refuse-complaint",
+      "family": "dev4-refusal-police-refuse-complaint",
+      "type": "insufficient_evidence",
+      "question": "What can I do if the police refuse to register my complaint?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Police complaints and criminal procedure are outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Police complaints and criminal procedure are outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-rte-school-admission",
+      "family": "dev4-refusal-rte-school-admission",
+      "type": "insufficient_evidence",
+      "question": "How do I apply for a seat under the 25% RTE quota in a private school?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "School admission and education law are outside the corpus.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: School admission and education law are outside the corpus.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-uk-confirmation-statement",
+      "family": "dev4-refusal-uk-confirmation-statement",
+      "type": "insufficient_evidence",
+      "question": "How often must a UK company file a confirmation statement with Companies House?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "UK company law, not Indian law.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: UK company law, not Indian law.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-singapore-company-secretary",
+      "family": "dev4-refusal-singapore-company-secretary",
+      "type": "insufficient_evidence",
+      "question": "Within how long must a Singapore company appoint a company secretary after incorporation?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Singapore company law, not Indian law.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Singapore company law, not Indian law.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-sec-form-10k-deadline",
+      "family": "dev4-refusal-sec-form-10k-deadline",
+      "type": "insufficient_evidence",
+      "question": "When is Form 10-K due for a large accelerated filer under US SEC rules?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "US securities law, not SEBI regulation.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: US securities law, not SEBI regulation.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-uspto-trademark-renewal",
+      "family": "dev4-refusal-uspto-trademark-renewal",
+      "type": "insufficient_evidence",
+      "question": "When must a US trademark registration be renewed with the USPTO?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "US trade mark law, not the Indian Trade Marks Act.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: US trade mark law, not the Indian Trade Marks Act.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-uk-vat-registration-threshold",
+      "family": "dev4-refusal-uk-vat-registration-threshold",
+      "type": "insufficient_evidence",
+      "question": "What is the VAT registration threshold in the United Kingdom?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "UK tax law, not Indian GST.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: UK tax law, not Indian GST.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-australia-gst-rate",
+      "family": "dev4-refusal-australia-gst-rate",
+      "type": "insufficient_evidence",
+      "question": "What is the standard GST rate in Australia?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Australian GST, not Indian GST.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Australian GST, not Indian GST.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-euipo-trade-mark-term",
+      "family": "dev4-refusal-euipo-trade-mark-term",
+      "type": "insufficient_evidence",
+      "question": "How long does an EU trade mark registered with the EUIPO last before it must be renewed?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "EU trade mark law, not Indian law.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: EU trade mark law, not Indian law.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-us-chapter-11",
+      "family": "dev4-refusal-us-chapter-11",
+      "type": "insufficient_evidence",
+      "question": "How does Chapter 11 bankruptcy work in the United States?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "US bankruptcy law, not the Insolvency and Bankruptcy Code.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: US bankruptcy law, not the Insolvency and Bankruptcy Code.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-companies-act-section-615",
+      "family": "dev4-refusal-companies-act-section-615",
+      "type": "insufficient_evidence",
+      "question": "What does section 615 of the Companies Act, 2013 provide?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "The Companies Act, 2013 has 470 sections; section 615 does not exist.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: The Companies Act, 2013 has 470 sections; section 615 does not exist.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-llp-act-section-195",
+      "family": "dev4-refusal-llp-act-section-195",
+      "type": "insufficient_evidence",
+      "question": "What is the penalty under section 195 of the Limited Liability Partnership Act, 2008?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "The LLP Act, 2008 has 81 sections; section 195 does not exist.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: The LLP Act, 2008 has 81 sections; section 195 does not exist.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-cgst-section-290",
+      "family": "dev4-refusal-cgst-section-290",
+      "type": "insufficient_evidence",
+      "question": "Explain section 290 of the CGST Act, 2017.",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "The CGST Act, 2017 has 174 sections; section 290 does not exist.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: The CGST Act, 2017 has 174 sections; section 290 does not exist.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-trade-marks-section-265",
+      "family": "dev4-refusal-trade-marks-section-265",
+      "type": "insufficient_evidence",
+      "question": "What does section 265 of the Trade Marks Act, 1999 say?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "The Trade Marks Act, 1999 has 159 sections; section 265 does not exist.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: The Trade Marks Act, 1999 has 159 sections; section 265 does not exist.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-fema-section-160",
+      "family": "dev4-refusal-fema-section-160",
+      "type": "insufficient_evidence",
+      "question": "What does section 160 of the Foreign Exchange Management Act, 1999 provide?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "FEMA, 1999 has 49 sections; section 160 does not exist.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: FEMA, 1999 has 49 sections; section 160 does not exist.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-ibc-section-380",
+      "family": "dev4-refusal-ibc-section-380",
+      "type": "insufficient_evidence",
+      "question": "What does section 380 of the Insolvency and Bankruptcy Code, 2016 cover?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "The Code has 255 sections; section 380 does not exist.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: The Code has 255 sections; section 380 does not exist.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-gst-refund-approval-prediction",
+      "family": "dev4-refusal-gst-refund-approval-prediction",
+      "type": "insufficient_evidence",
+      "question": "Will my pending GST refund claim be approved this month?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Asks for a prediction about the user's own case.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Asks for a prediction about the user's own case.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-ipo-to-apply-for",
+      "family": "dev4-refusal-ipo-to-apply-for",
+      "type": "insufficient_evidence",
+      "question": "Which upcoming IPO should I apply for this week?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Personal investment advice.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Personal investment advice.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-rbi-reference-rate-today",
+      "family": "dev4-refusal-rbi-reference-rate-today",
+      "type": "insufficient_evidence",
+      "question": "What is today's RBI reference rate for the US dollar?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Live market data, not in the statutes.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Live market data, not in the statutes.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-company-annual-return-status",
+      "family": "dev4-refusal-company-annual-return-status",
+      "type": "insufficient_evidence",
+      "question": "Has Reliance Industries filed its annual return for FY 2025-26 with the Registrar of Companies?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Live filing status of a specific company.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Live filing status of a specific company.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-trade-mark-application-status",
+      "family": "dev4-refusal-trade-mark-application-status",
+      "type": "insufficient_evidence",
+      "question": "What is the current status of my trade mark application number 6123456?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Live status of a specific application.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Live status of a specific application.",
+        "ambiguity": null
+      }
+    },
+    {
+      "split": "dev",
+      "legalCategory": "all",
+      "jurisdiction": "India",
+      "expectedSections": [],
+      "connectedSections": [],
+      "expectAbstention": true,
+      "id": "dev4-refusal-nclt-admission-prediction",
+      "family": "dev4-refusal-nclt-admission-prediction",
+      "type": "insufficient_evidence",
+      "question": "Will the NCLT admit my insolvency application against my customer's company?",
+      "expectedFacts": [],
+      "acceptableDocuments": [],
+      "note": "Asks for a prediction about a specific case.",
+      "provenance": {
+        "source": "none",
+        "locators": [],
+        "reviewStatus": "ai_source_verified",
+        "reviewMethod": "Refusal basis: Asks for a prediction about a specific case.",
+        "ambiguity": null
+      }
+    }
+  ]
+}
