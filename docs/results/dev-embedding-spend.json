@@ -1,0 +1,18 @@
+{
+  "label": "measured spend (tokens reported by Azure)",
+  "generatedAt": "2026-12-04T18:12:49.698Z",
+  "codeRevision": "a98336dffd06f04123156623e485fcf9e786b66d",
+  "workingTreeDirty": false,
+  "indexSha256": "016674a6296e700fc682d2004ccdf0efd880f8da922e59277e7a9cf72c450895",
+  "datasets": ["data/eval/full-corpus-dev-3.eval.json", "data/eval/full-corpus-dev-4.eval.json"],
+  "deployment": "text-embedding-3-large",
+  "candidatesPerQuestion": 50,
+  "distinctTexts": 4313,
+  "embeddedThisRun": 2897,
+  "tokens": 1464920,
+  "priceInrPer1kTokens": 0.0133,
+  "costInr": 19.48,
+  "maxInr": 40,
+  "stoppedForBudget": false,
+  "minutes": 4.5
+}

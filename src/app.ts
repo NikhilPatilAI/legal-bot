@@ -33,7 +33,7 @@ const AskBody = Type.Object(
     legalCategory: Type.Optional(Type.String({ minLength: 1, maxLength: 100 })),
     // Answer as the law stood on this date (point-in-time questions).
     asOfDate: Type.Optional(Type.String({ format: 'date' })),
-    resultLimit: Type.Optional(Type.Integer({ minimum: 1, maximum: 10, default: 5 })),
+    resultLimit: Type.Optional(Type.Integer({ minimum: 1, maximum: 10, default: 6 })),
   },
   { additionalProperties: false },
 );
@@ -134,7 +134,8 @@ export async function buildApp({ config, ragService, webRoot }: AppDependencies)
         question: body.question,
         legalCategory: body.legalCategory ?? 'all',
         jurisdiction: 'India',
-        resultLimit: body.resultLimit ?? 5,
+        // The evaluations run with 6 passages.
+        resultLimit: body.resultLimit ?? 6,
         ...(body.asOfDate ? { asOfDate: body.asOfDate } : {}),
       };
       reply.header('cache-control', 'no-store');

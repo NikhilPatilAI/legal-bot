@@ -1,0 +1,16 @@
+{
+  "frozenAt": "2026-12-05",
+  "dataset": "data/eval/full-corpus-heldout-5.eval.json",
+  "sha256": "e4e17e06c3c5ba3f70752140bb60f98ea214d3c75d190634c9d4a49735acf4cb",
+  "cases": 113,
+  "answerable": 98,
+  "refusals": 15,
+  "sample": {
+    "path": "data/eval/heldout-5.sample.json",
+    "sha256": "e29099a473315a7e7b5427cf28675bf7a572f8005d87a2f91812f4a12797b4b6",
+    "reservedIn": "heldout-5-reservation.json (same hash)"
+  },
+  "sampling": "scripts/sample-provisions.ts --seed 20261201 --per-area 18 --spares 12 --exclude dev-3, held-out-3 and held-out-4 samples; first 18 eligible provisions per area after exclusion rules E1-E4",
+  "questions": "Drafted by an AI subagent that saw only the sampled sentences, the drafting rules and dev-3/dev-4 style examples, never the system code or any results. Approved unchanged by the author on 2026-12-05. Accepted documents computed mechanically with src/rag/retrieval/version-family.ts.",
+  "note": "Frozen before any run. Protocol, decided before running: exactly two systems are run once each with the same Azure deployment (gpt-5-6-luna) and settings: (a) main as it is today (a9eed3a) and (b) this branch's final system with its confidence threshold chosen on dev only. No reruns and no tuning after seeing results. Reported with both the new scorer (built in) and, as a second view, paired exact McNemar tests."
+}

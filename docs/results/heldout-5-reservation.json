@@ -1,0 +1,24 @@
+{
+  "reservedAt": "2026-12-04",
+  "purpose": "Reserves the held-out-5 provisions before dev-4 is drawn, so dev-4 cannot use them. The sample was not read: only its per-area counts and hash were printed. It is not a frozen test set; questions are written and frozen later, in Phase 4.",
+  "command": "pnpm exec tsx scripts/sample-provisions.ts -- --index <full corpus index> --seed 20261201 --per-area 18 --spares 12 --exclude data/eval/dev-3.sample.json,data/eval/heldout-3.sample.json,data/eval/heldout-4.sample.json --out reports/heldout-5.sample.json",
+  "indexSha256": "016674a6296e700fc682d2004ccdf0efd880f8da922e59277e7a9cf72c450895",
+  "excludedSamples": {
+    "data/eval/dev-3.sample.json": "052ed18c31851589264826de4e6fa8a6bdc074a9ecfc166e0a92ee744ef9424d",
+    "data/eval/heldout-3.sample.json": "bb8a4c6dd29c4993f296535f3b1e88e010d63d2c75539b6f9e1b852be9440c3b",
+    "data/eval/heldout-4.sample.json": "afe077d65f97180f4509096a4c8661d62d4e44b300964e061a1a1ff452df5716"
+  },
+  "sampleSha256": "e29099a473315a7e7b5427cf28675bf7a572f8005d87a2f91812f4a12797b4b6",
+  "sampled": 166,
+  "perArea": {
+    "companies": 30,
+    "llp": 6,
+    "sebi": 30,
+    "gst": 30,
+    "trademarks": 4,
+    "ibbi": 30,
+    "rbi-fema": 30,
+    "income-tax": 6
+  },
+  "reproducible": "Drawing twice gave byte-identical files. The same command without --exclude reproduces the dev-3, held-out-3 and held-out-4 samples byte for byte."
+}

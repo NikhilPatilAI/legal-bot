@@ -1,3 +1,5 @@
+import { performance } from 'node:perf_hooks';
+
 import { AppError } from '../errors.js';
 import {
   describeInterval,
@@ -159,6 +161,16 @@ export class LegalRagService implements LegalRagClient {
       rejectDeadline(new AppError(504, 'rag_timeout', 'The legal answer request timed out.'));
     controller.signal.addEventListener('abort', rejectCancelled, { once: true });
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    // The timer alone cannot enforce the deadline: SQLite search and claim
+    // verification are synchronous, and no timer fires while they run. Each
+    // blocking stage is followed by a wall-clock check, so an overrun is always
+    // reported as a timeout and never followed by a billable model call.
+    const started = performance.now();
+    const checkDeadline = () => {
+      if (performance.now() - started <= this.timeoutMs) return;
+      controller.abort();
+      throw new AppError(504, 'rag_timeout', 'The legal answer request timed out.');
+    };
     try {
       if (controller.signal.aborted)
         throw new AppError(504, 'rag_timeout', 'The legal answer request timed out.');
@@ -166,12 +178,16 @@ export class LegalRagService implements LegalRagClient {
         throw new AppError(429, 'rag_busy', 'The legal answer service is busy. Try again later.');
       this.activeQueries += 1;
       return await Promise.race([
-        this.queryWithinDeadline(input, requestId, controller.signal, reportProgress).finally(
-          () => {
-            // Retain the permit if an upstream ignores cancellation and keeps working.
-            this.activeQueries -= 1;
-          },
-        ),
+        this.queryWithinDeadline(
+          input,
+          requestId,
+          controller.signal,
+          checkDeadline,
+          reportProgress,
+        ).finally(() => {
+          // Retain the permit if an upstream ignores cancellation and keeps working.
+          this.activeQueries -= 1;
+        }),
         deadline,
       ]);
     } finally {
@@ -185,6 +201,7 @@ export class LegalRagService implements LegalRagClient {
     input: RagQueryInput,
     requestId: string,
     signal: AbortSignal,
+    checkDeadline: () => void,
     reportProgress?: RagProgressReporter,
   ): Promise<RagQueryResult> {
     signal.throwIfAborted();
@@ -219,7 +236,14 @@ export class LegalRagService implements LegalRagClient {
         limitations,
       );
     }
-    if (explicitlyRequestsForeignLaw(input.question)) {
+    if (asksForCaseOutcomeOrLiveData(input.question)) {
+      return this.abstention(
+        requestId,
+        'The question asks about a particular case, a prediction or live data. The official texts in this corpus state the rules but cannot answer that; check the relevant portal or authority.',
+        limitations,
+      );
+    }
+    if (explicitlyRequestsForeignLaw(input.question) || namesForeignAuthority(input.question)) {
       return this.abstention(
         requestId,
         'The question explicitly requests a foreign jurisdiction that is outside this India-only test corpus.',
@@ -257,6 +281,7 @@ export class LegalRagService implements LegalRagClient {
         'The legal corpus search is temporarily unavailable.',
       );
     }
+    checkDeadline();
     if (evidence.length === 0)
       return this.abstention(
         requestId,
@@ -363,6 +388,7 @@ export class LegalRagService implements LegalRagClient {
     if (this.verifier) {
       signal.throwIfAborted();
       const verification = await this.verifier.verify(answer, selected, signal);
+      checkDeadline();
       const failsVerification =
         verification.claimCount > 0 &&
         (verification.contradictedClaimCount > 0 ||
@@ -717,6 +743,24 @@ export function extractSection(question: string): string | null {
 function explicitlyRequestsForeignLaw(question: string): boolean {
   return /\b(?:france|french|germany|german|england|english law|united kingdom|uk|uk law|united states|u\.s\. law|us law|american law|delaware|new york law|california law|canada|canadian|australia|australian|singapore|singaporean|hong kong law|european union law|eu law)\b/iu.test(
     question,
+  );
+}
+
+// Foreign registries and regulators named without a country (dev-4 refusals).
+function namesForeignAuthority(question: string): boolean {
+  return /\b(?:uspto|euipo|eu trade ?marks?|us trade ?marks?|companies house|hmrc|acra|asic)\b/iu.test(
+    question,
+  );
+}
+
+// A particular person's case, a prediction or live data: an official text can
+// state the rule but not the outcome, a filing's status or today's figures.
+function asksForCaseOutcomeOrLiveData(question: string): boolean {
+  return (
+    /\bwill\s+(?:my|the\s+(?:nclt|nclat|tribunal|court|registrar|department|officer|authority))\b[^?]{0,80}\b(?:approve|approved|admit|admitted|accept|accepted|reject|rejected|grant|granted)\b/iu.test(
+      question,
+    ) ||
+    /\b(?:status of my|my [a-z ]{0,30}application (?:number|no\.?)|today'?s)\b/iu.test(question)
   );
 }
 

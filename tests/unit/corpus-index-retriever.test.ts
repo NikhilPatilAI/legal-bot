@@ -71,6 +71,23 @@ const databasePath = join(directory, 'fixture.sqlite');
     'जीएसटी पंजीकरण प्रमाणपत्र प्रत्येक व्यापार स्थल पर प्रदर्शित किया जाएगा और यह नियम सभी पंजीकृत आपूर्तिकर्ताओं पर लागू होता है GST registration',
   );
   insert('gst', 'Fixture GST short page', 'GST registration certificate page 4');
+  // Two consolidations of one rule set whose titles the old rule did not group.
+  insert(
+    'gst',
+    '15102020_CGST-Rules-2017-Part-A-Rules.pdf',
+    'Every widget levy return is filed quarterly by each fixture dealer in the fixture form.',
+  );
+  insert(
+    'gst',
+    'CGST Rules, 2017 as amended upto 01.01.2022 (Part-A Rules)',
+    'Every widget levy return is filed quarterly by each fixture dealer in the fixture form.',
+  );
+  // A named instrument whose text uses no legal-area keyword.
+  insert(
+    'companies',
+    'The Fixture (Widget Licensing) Rules, 2020',
+    'Every widget licence shall be renewed not later than ninety days before it expires, on payment of the renewal fee stated in the schedule to these fixture rules.',
+  );
   db.close();
 }
 
@@ -102,10 +119,20 @@ describe('CorpusIndexRetriever', () => {
     retriever.close();
   });
 
+  it('lets other work run between search steps, so a deadline can stop it', async () => {
+    const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
+    const controller = new AbortController();
+    setImmediate(() => controller.abort());
+    await expect(retriever.search(gstQuestion, controller.signal)).rejects.toThrow(/abort/iu);
+    retriever.close();
+  });
+
   it('drops Hindi-dominant and near-empty chunks for an English question', async () => {
     const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
     const titles = (await retriever.search(gstQuestion)).map((item) => item.title);
-    expect(titles).toEqual(['Fixture GST circular']);
+    expect(titles[0]).toBe('Fixture GST circular');
+    expect(titles).not.toContain('Fixture GST Hindi notice');
+    expect(titles).not.toContain('Fixture GST short page');
     retriever.close();
   });
 
@@ -121,6 +148,111 @@ describe('CorpusIndexRetriever', () => {
       'req_passport',
     );
     expect(answer.abstained).toBe(true);
+    retriever.close();
+  });
+
+  it('searches an instrument the question names, even when no legal-area keyword matches', async () => {
+    const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
+    const results = await retriever.search({
+      ...gstQuestion,
+      question:
+        'Under the Fixture (Widget Licensing) Rules, 2020, how early must a widget licence be renewed?',
+    });
+    expect(results[0]?.title).toBe('The Fixture (Widget Licensing) Rules, 2020');
+    retriever.close();
+  });
+
+  it('can keep only the newest consolidation, using the scorer’s instrument families', async () => {
+    const levy = {
+      ...gstQuestion,
+      question: 'How often is a widget levy return filed under the CGST Rules?',
+    };
+    const titles = async (retriever: CorpusIndexRetriever) =>
+      (await retriever.search(levy))
+        .map((item) => item.title)
+        .filter((title) => /CGST/u.test(title));
+    const byTitle = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
+    expect((await titles(byTitle)).sort()).toEqual([
+      '15102020_CGST-Rules-2017-Part-A-Rules.pdf',
+      'CGST Rules, 2017 as amended upto 01.01.2022 (Part-A Rules)',
+    ]);
+    byTitle.close();
+    const byInstrument = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z', {
+      versionFamilies: 'instrument',
+    });
+    expect(await titles(byInstrument)).toEqual([
+      'CGST Rules, 2017 as amended upto 01.01.2022 (Part-A Rules)',
+    ]);
+    byInstrument.close();
+  });
+
+  it('declines a named instrument without an area keyword when named scope is off', async () => {
+    const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z', {
+      namedScope: false,
+    });
+    const results = await retriever.search({
+      ...gstQuestion,
+      question:
+        'Under the Fixture (Widget Licensing) Rules, 2020, how early must a widget licence be renewed?',
+    });
+    expect(results).toEqual([]);
+    retriever.close();
+  });
+
+  it('router A searches every legal area the question matches', async () => {
+    const both = {
+      ...gstQuestion,
+      question:
+        'Must a GST registered supplier display the certificate, and when is a widget licence renewed under company law?',
+    };
+    const titles = async (options: { multiArea: boolean }) => {
+      const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z', options);
+      const found = (await retriever.search(both)).map((item) => item.title);
+      retriever.close();
+      return found;
+    };
+    expect(await titles({ multiArea: false })).not.toContain(
+      'The Fixture (Widget Licensing) Rules, 2020',
+    );
+    expect(await titles({ multiArea: true })).toEqual(
+      expect.arrayContaining([
+        'Fixture GST circular',
+        'The Fixture (Widget Licensing) Rules, 2020',
+      ]),
+    );
+  });
+
+  it('router B searches the whole index when no area matches, only if retrieval is strong', async () => {
+    const noArea = {
+      ...gstQuestion,
+      question: 'How early before expiry must a widget licence be renewed, and on paying what fee?',
+    };
+    const search = async (maxTopScore: number) => {
+      const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z', {
+        fallback: { maxTopScore },
+      });
+      const found = await retriever.search(noArea);
+      retriever.close();
+      return found;
+    };
+    expect((await search(100))[0]?.title).toBe('The Fixture (Widget Licensing) Rules, 2020');
+    expect(await search(-1_000)).toEqual([]);
+    // Without router B the question is declined.
+    const plain = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z', {
+      fallback: null,
+    });
+    expect(await plain.search(noArea)).toEqual([]);
+    plain.close();
+  });
+
+  it('still declines a question naming an instrument that is not in the index', async () => {
+    const retriever = new CorpusIndexRetriever(databasePath, '2026-09-02T11:52:00.000Z');
+    const results = await retriever.search({
+      ...gstQuestion,
+      question:
+        'Under the Negotiable Instruments Act, 1881, what is the penalty for a bounced cheque?',
+    });
+    expect(results).toEqual([]);
     retriever.close();
   });
 

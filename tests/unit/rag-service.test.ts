@@ -159,6 +159,44 @@ describe('LegalRagService', () => {
     expect(result.answer).toContain('Section 188 was not found');
   });
 
+  const declinesWithoutSearch = async (question: string) => {
+    const retriever = new StubRetriever();
+    const search = vi.spyOn(retriever, 'search');
+    const result = await new LegalRagService(retriever, new DeterministicExtractComposer()).query(
+      { question, legalCategory: 'corporate', jurisdiction: 'India', resultLimit: 5 },
+      'request-scope',
+    );
+    return result.abstained && search.mock.calls.length === 0;
+  };
+
+  it('declines foreign trade mark offices and registries before any search', async () => {
+    expect(await declinesWithoutSearch('When must a trade mark be renewed with the USPTO?')).toBe(
+      true,
+    );
+    expect(
+      await declinesWithoutSearch('How long does an EUIPO trade mark registration last?'),
+    ).toBe(true);
+    expect(
+      await declinesWithoutSearch('Within how many months must a trade mark renewal be filed?'),
+    ).toBe(false);
+  });
+
+  it('declines predictions, personal case status and live data before any search', async () => {
+    for (const question of [
+      'Will my pending GST refund claim be approved this month?',
+      'Will the NCLT admit my insolvency application?',
+      'What is the current status of my trade mark application number 6123456?',
+      "What is today's reference rate for the US dollar?",
+    ])
+      expect([question, await declinesWithoutSearch(question)]).toEqual([question, true]);
+    for (const question of [
+      'What rate of interest applies to delayed payment of GST?',
+      'Within how many days must the Registrar decide a trade mark application?',
+      'Will a company be struck off if it does not file its annual return?',
+    ])
+      expect([question, await declinesWithoutSearch(question)]).toEqual([question, false]);
+  });
+
   it('abstains without retrieval for an explicit homicide punishment question', async () => {
     const retriever = new StubRetriever();
     const search = vi.spyOn(retriever, 'search');
@@ -257,6 +295,51 @@ describe('LegalRagService', () => {
         'request-timeout',
       ),
     ).rejects.toMatchObject({ statusCode: 504, code: 'rag_timeout' });
+    expect(compose).not.toHaveBeenCalled();
+  });
+
+  it('reports a timeout when a blocking search outlasts the deadline', async () => {
+    // node:sqlite is synchronous: while it runs, the deadline timer cannot fire.
+    const retriever = new StubRetriever();
+    vi.spyOn(retriever, 'search').mockImplementation(async () => {
+      const until = performance.now() + 80;
+      while (performance.now() < until);
+      return [];
+    });
+    const compose = vi.fn(async () => 'unused');
+    await expect(
+      new LegalRagService(retriever, { mode: 'azure_openai', compose }, 20).query(
+        {
+          question: 'Explain Section 188',
+          legalCategory: 'corporate',
+          jurisdiction: 'India',
+          resultLimit: 5,
+        },
+        'request-blocking',
+      ),
+    ).rejects.toMatchObject({ statusCode: 504, code: 'rag_timeout' });
+  });
+
+  it('does not start a billable generation after a blocking search outlasts the deadline', async () => {
+    const retriever = new StubRetriever();
+    const found = [evidence('188')];
+    vi.spyOn(retriever, 'search').mockImplementation(async () => {
+      const until = performance.now() + 80;
+      while (performance.now() < until);
+      return found;
+    });
+    const compose = vi.fn(async () => 'unused');
+    await new LegalRagService(retriever, { mode: 'azure_openai', compose }, 20)
+      .query(
+        {
+          question: 'Explain Section 188',
+          legalCategory: 'corporate',
+          jurisdiction: 'India',
+          resultLimit: 5,
+        },
+        'request-blocking',
+      )
+      .catch(() => {});
     expect(compose).not.toHaveBeenCalled();
   });
 

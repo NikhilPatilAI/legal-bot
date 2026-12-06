@@ -345,3 +345,62 @@ export function createAzureEmbedder(config: {
     return vectors;
   };
 }
+
+/**
+ * Embedder for the rerank experiment that reports the tokens billed and waits
+ * out quota limits (HTTP 429) instead of failing, honouring the service's
+ * retry-after header. Same model and dimensions as createAzureEmbedder.
+ */
+export function createMeteredAzureEmbedder(config: {
+  openAiEndpoint: string;
+  embeddingDeployment: string;
+  openAiApiVersion: string;
+}): (
+  texts: string[],
+  signal?: AbortSignal,
+) => Promise<{ vectors: Float32Array[]; tokens: number }> {
+  const client = new AzureOpenAI({
+    endpoint: config.openAiEndpoint,
+    apiVersion: config.openAiApiVersion,
+    deployment: config.embeddingDeployment,
+    apiKey: '',
+    azureADTokenProvider: getBearerTokenProvider(
+      new DefaultAzureCredential(),
+      'https://cognitiveservices.azure.com/.default',
+    ),
+    maxRetries: 0,
+    timeout: 60_000,
+  });
+  return async (texts, signal) => {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        const response = await client.embeddings.create(
+          { model: config.embeddingDeployment, input: texts, dimensions: EMBEDDING_DIMENSIONS },
+          signal ? { signal } : {},
+        );
+        const vectors = response.data
+          .sort((left, right) => left.index - right.index)
+          .map((item) => Float32Array.from(item.embedding));
+        if (vectors.length !== texts.length)
+          throw new AppError(
+            502,
+            'embedding_invalid_response',
+            'The embedding service returned an invalid response',
+          );
+        return { vectors, tokens: response.usage?.total_tokens ?? 0 };
+      } catch (error) {
+        const detail = error as { status?: number; headers?: Headers | Record<string, string> };
+        if (detail.status !== 429 || attempt >= 8) throw error;
+        const header = (name: string) =>
+          detail.headers instanceof Headers
+            ? detail.headers.get(name)
+            : (detail.headers?.[name] ?? null);
+        const waitMs =
+          Number(header('retry-after-ms')) ||
+          Number(header('retry-after')) * 1_000 ||
+          Math.min(60_000, 5_000 * 2 ** attempt);
+        await new Promise((resume) => setTimeout(resume, waitMs));
+      }
+    }
+  };
+}

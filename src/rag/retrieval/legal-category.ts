@@ -44,3 +44,9 @@ export function inferLegalCategory(question: string): string | undefined {
   const normalized = question.normalize('NFKC').toLocaleLowerCase('en-US');
   return AREAS.find(([pattern]) => pattern.test(normalized))?.[1];
 }
+
+// Every matching legal area, in list order (router A).
+export function inferLegalCategories(question: string): string[] {
+  const normalized = question.normalize('NFKC').toLocaleLowerCase('en-US');
+  return AREAS.filter(([pattern]) => pattern.test(normalized)).map(([, area]) => area);
+}

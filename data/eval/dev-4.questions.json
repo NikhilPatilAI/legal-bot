@@ -1,0 +1,754 @@
+{
+  "note": "Development set dev-4: questions for scripts/sample-provisions.ts --seed 20261204 --per-area 12 --spares 6 (excluding dev-3, held-out-3, held-out-4 and the reserved held-out-5 sample). Drafted on 2026-12-04 by an AI subagent that did not see the system's code or results. Selection: the first 12 eligible provisions per area in sample order, after exclusion rules E1-E4.",
+  "exclusionRules": {
+    "E1": "the sentence is itself an amendment instruction (substituted, inserted, omitted, rescinded) or the commencement of an amendment",
+    "E2": "the sentence is cut by footnote text or garbled",
+    "E3": "the sentence cannot stand alone as a question (table or form fragment, refers to 'abovementioned', 'these', 'this rule' or similar without context)",
+    "E4": "it duplicates an already selected provision (another version of the same rule)"
+  },
+  "excluded": {
+    "0": "E3 'relevant period' is defined only 'for the purposes of this rule', and the rule is not identified",
+    "1": "E3 interpretation clause of unidentified 'these bye-laws'",
+    "5": "E3 definitions 'in these Rules' for unnamed Chapter III rules; 'Scheme' cannot be tied to an instrument",
+    "20": "E2 cut mid-clause by page footer text ('1285GI/09-18 IndiaCode')",
+    "21": "E3 refers to 'this rule' and 'the said workmen' without context",
+    "23": "E1 insertion instruction",
+    "25": "E2 garbled: page header, omission marker and footnote brackets inside the proviso, runs into clause (b)",
+    "29": "E1 substitution instruction",
+    "33": "E2 truncated: the subject of the sentence is cut off",
+    "38": "E2 cut by footnote text ('7 SEBI Circular No.')",
+    "39": "E1 substitution instruction (Finance Act amending section 78 of the 1994 Act)",
+    "42": "E3 form instruction pointing to a column and table of an unnamed form",
+    "51": "E3 form instruction; the class of applicant is not stated",
+    "53": "E2 cut by footnote text ('48 Inserted vide Notf no.'); also refers to 'these details'",
+    "54": "E2 garbled: page header and a cut-off clause run into clause (ii)",
+    "61": "E3 'the opinion under this rule' is not identified",
+    "66": "E3 'Thereafter, it' has no antecedent",
+    "78": "E2 cut by footnote text ('3 Substituted by Notification No.')",
+    "80": "E1 pre-substitution text quoted in an amendment footnote",
+    "81": "E1 substitution instruction",
+    "82": "E1 substitution instruction",
+    "86": "E2 cut by footnote text ('1 Ins. by S.7 of Act 23 of 1997')",
+    "94": "E4 identical to #90 (same form header in another copy of the Compounding Proceedings Rules)",
+    "96": "E3 defines 'company' only 'for the purpose of this sub regulation', which is not identified",
+    "99": "E2 garbled: Hindi gazette header and a formula fragment",
+    "104": "E1 substitution instruction (Finance Act, 2026 amending section 276)"
+  },
+  "overCap": "companies: 15, 16, 17; gst: 57, 58; ibbi: 76, 77, 79; rbi-fema: 98",
+  "answerable": [
+    {
+      "index": 2,
+      "question": "Under the Companies Act, 2013, on what grounds may a company prohibit a member from exercising his voting right?",
+      "facts": [
+        "grounds specified in sub-section (1)"
+      ]
+    },
+    {
+      "index": 3,
+      "question": "Under the Companies (Adjudication of Penalties) Rules, 2014, how soon after notifying the parties can the Regional Director fix the hearing of an appeal?",
+      "facts": [
+        "thirty days"
+      ]
+    },
+    {
+      "index": 4,
+      "question": "Under the Companies (Acceptance of Deposits) Rules, 2014, within how many days of issuing the deposit receipt must the required entries be made?",
+      "facts": [
+        "seven days"
+      ]
+    },
+    {
+      "index": 6,
+      "question": "Under the Companies (Winding Up) Rules, 2020, in which forms and in how many copies must a winding-up petition under section 272 be presented?",
+      "facts": [
+        "Form WIN 1",
+        "in triplicate"
+      ]
+    },
+    {
+      "index": 7,
+      "question": "Under sections 7(5) and 7(6) of the Companies Act, 2013, what can furnishing false or incorrect particulars, or suppressing material information, attract?",
+      "facts": [
+        "punishment for fraud",
+        "section 447"
+      ]
+    },
+    {
+      "index": 8,
+      "question": "Under the Companies (Meetings of Board and its Powers) Rules, 2014, what does 'video conferencing or other audio visual means' mean?",
+      "facts": [
+        "communicate concurrently",
+        "without an intermediary"
+      ]
+    },
+    {
+      "index": 9,
+      "question": "Under the Companies (Appointment and Remuneration of Managerial Personnel) Rules, 2014, over what period is the company's financial and operating performance considered on an application to the Central Government?",
+      "facts": [
+        "three preceding financial years"
+      ]
+    },
+    {
+      "index": 10,
+      "question": "Under the Nidhi Rules, 2014, how long after ceasing to be a director can a person be re-appointed as a director?",
+      "facts": [
+        "two years"
+      ]
+    },
+    {
+      "index": 11,
+      "question": "Under the Companies (Accounting Standards) Rules, 2021, when is an asset or liability designated as a long-term foreign currency monetary item?",
+      "facts": [
+        "12 months or more"
+      ]
+    },
+    {
+      "index": 12,
+      "question": "Under the Companies (Share Capital and Debentures) Rules, 2014, what is the yearly limit on issuing sweat equity shares?",
+      "facts": [
+        "fifteen percent",
+        "rupees five crores"
+      ]
+    },
+    {
+      "index": 13,
+      "question": "Within what period must a newly incorporated company covered by the second proviso to section 149(1) of the Companies Act, 2013 comply with it?",
+      "facts": [
+        "six months"
+      ]
+    },
+    {
+      "index": 14,
+      "question": "Under the NCLAT Rules, 2016, which law governs discovery, production and return of documents?",
+      "facts": [
+        "Code of Civil Procedure, 1908"
+      ]
+    },
+    {
+      "index": 18,
+      "question": "Within how many days of appointment must an LLP file with the Registrar the particulars of a person who has consented to act as designated partner?",
+      "facts": [
+        "thirty days"
+      ]
+    },
+    {
+      "index": 19,
+      "question": "Where Companies Act provisions are applied to LLPs by notification under section 67 of the LLP Act, 2008, is the liquidator deemed to be an officer of the LLP?",
+      "facts": [
+        "shall not be deemed"
+      ]
+    },
+    {
+      "index": 22,
+      "question": "Under the LLP winding up rules, within how many days after the list of partners is settled must the Liquidator file a certificate of it in the Tribunal?",
+      "facts": [
+        "seven days"
+      ]
+    },
+    {
+      "index": 24,
+      "question": "Under SEBI's clarification on disclosures for convertible debt, which disclosure norms govern an issue of debt securities convertible into equity?",
+      "facts": [
+        "instruments offered on conversion",
+        "Guidelines, 2000"
+      ]
+    },
+    {
+      "index": 26,
+      "question": "Under the SECC Regulations, 2018, what must a recognised stock exchange or clearing corporation periodically and objectively assess for its first two verticals?",
+      "facts": [
+        "adequacy of resources"
+      ]
+    },
+    {
+      "index": 27,
+      "question": "Under SEBI's guidelines for KYC Registration Agencies, within what time must a KRA send its Action Taken Report to SEBI?",
+      "facts": [
+        "3 months"
+      ]
+    },
+    {
+      "index": 28,
+      "question": "Under SEBI's AML/CFT guidelines for securities market intermediaries, to whom must suspicious transactions be reported?",
+      "facts": [
+        "Director, FIU-IND"
+      ]
+    },
+    {
+      "index": 30,
+      "question": "Under SEBI's circular bringing mutual fund units under the insider trading regulations, within how many days from the end of each subsequent calendar quarter must AMCs provide the information?",
+      "facts": [
+        "10 calendar days"
+      ]
+    },
+    {
+      "index": 31,
+      "question": "From which issue date does SEBI's circular on the day count convention for debt securities apply?",
+      "facts": [
+        "January 01, 2017"
+      ]
+    },
+    {
+      "index": 32,
+      "question": "Under SEBI's relaxations for rights issues, what minimum subscription must be received under regulation 86(1) of the ICDR Regulations?",
+      "facts": [
+        "seventyfive per cent"
+      ]
+    },
+    {
+      "index": 34,
+      "question": "Under the SEBI ICDR Regulations, 2018, how many copies of the draft offer document must an issuer file before an initial public offer?",
+      "facts": [
+        "three copies"
+      ]
+    },
+    {
+      "index": 35,
+      "question": "Under the SEBI AIF Regulations, how is 'change in control' construed for a body corporate whose shares are listed?",
+      "facts": [
+        "definition of control",
+        "section 11"
+      ]
+    },
+    {
+      "index": 36,
+      "question": "For online bond platform providers, which chapter of SEBI's Master Circular for Stock Brokers sets out the investor grievance redressal mechanism?",
+      "facts": [
+        "Chapter VII"
+      ]
+    },
+    {
+      "index": 37,
+      "question": "Under the SEBI KRA Regulations, 2011, within how many days of SEBI's intimation must a KRA pay the registration fee?",
+      "facts": [
+        "fifteen days"
+      ]
+    },
+    {
+      "index": 40,
+      "question": "Under SEBI's circular on Unique Client Code and mandatory PAN, for how long must stock exchanges keep historical records of UCC submissions?",
+      "facts": [
+        "7 years"
+      ]
+    },
+    {
+      "index": 41,
+      "question": "Under the CGST Rules, 2017, in which form are details of the amount added to output tax liability furnished when it relates to an event under section 18(4), and in which form when it relates to cancellation of registration?",
+      "facts": [
+        "FORM GST ITC-03",
+        "FORM GSTR-10"
+      ]
+    },
+    {
+      "index": 43,
+      "question": "Under the CGST Rules, for how long is a mandate form valid from the date the challan is generated?",
+      "facts": [
+        "fifteen days"
+      ]
+    },
+    {
+      "index": 44,
+      "question": "Under the CGST Rules, what does 'turnover of zero-rated supply of goods' mean?",
+      "facts": [
+        "without payment of tax",
+        "bond or letter of undertaking"
+      ]
+    },
+    {
+      "index": 45,
+      "question": "Under the GST appeal and revision rules, what is the fee for filing or restoring an appeal, and what is the maximum?",
+      "facts": [
+        "one thousand rupees",
+        "twenty five thousand rupees"
+      ]
+    },
+    {
+      "index": 46,
+      "question": "Under the CGST Rules, for which return can a registered supplier use the information furnished in Part A of FORM GST EWB-01?",
+      "facts": [
+        "FORM GSTR-1"
+      ]
+    },
+    {
+      "index": 47,
+      "question": "Under the Karnataka Goods and Services Tax Act, 2017, when the proper officer finds a claimed refund refundable, where is the amount so determined credited?",
+      "facts": [
+        "Fund referred to in section 57"
+      ]
+    },
+    {
+      "index": 48,
+      "question": "Under the CGST Rules, in which form is the certificate of provisional registration made available on enrolment?",
+      "facts": [
+        "FORM GST REG-25"
+      ]
+    },
+    {
+      "index": 49,
+      "question": "Under the CGST Rules, what must the Appellate Authority or Appellate Tribunal do before admitting evidence in an appeal?",
+      "facts": [
+        "records in writing the reasons"
+      ]
+    },
+    {
+      "index": 50,
+      "question": "When does the Maharashtra Goods and Services Tax (Compensation to the Local Authorities) Act, 2017 come into force?",
+      "facts": [
+        "State Government",
+        "Official Gazette"
+      ]
+    },
+    {
+      "index": 52,
+      "question": "Under the CGST Rules, in which form must a registered person furnish the final return under section 45?",
+      "facts": [
+        "FORM GSTR-10"
+      ]
+    },
+    {
+      "index": 55,
+      "question": "According to the GST practitioner FAQs, what must an applicant have ready before applying for enrolment?",
+      "facts": [
+        "prescribed documents",
+        "all mandatory fields"
+      ]
+    },
+    {
+      "index": 56,
+      "question": "Under the GST valuation rules, where goods are intended for further supply as such by the recipient, what value may the supplier opt for?",
+      "facts": [
+        "ninety percent"
+      ]
+    },
+    {
+      "index": 59,
+      "question": "Under the Trade Marks Act, 1999, what is the punishment for using words at a place of business suggesting that it is officially connected with the Trade Marks Office?",
+      "facts": [
+        "two years"
+      ]
+    },
+    {
+      "index": 60,
+      "question": "According to the draft Manual of Trade Marks Practice and Procedure, how long before the hearing date is the hearing notice sent?",
+      "facts": [
+        "15 days"
+      ]
+    },
+    {
+      "index": 62,
+      "question": "Under the Trade Marks Rules, 2002, what must the Registrar do with an instrument produced as proof of title that is not properly stamped?",
+      "facts": [
+        "impound",
+        "Indian Stamp Act, 1899"
+      ]
+    },
+    {
+      "index": 63,
+      "question": "Under the CIRP Regulations, while approving a resolution plan, what must the committee of creditors specify for the purposes of regulation 38(1)?",
+      "facts": [
+        "amounts payable from resources"
+      ]
+    },
+    {
+      "index": 64,
+      "question": "Under IBBI's directions on the pre-registration educational course for insolvency professionals, for at least how many hours must IPAs deliver the course?",
+      "facts": [
+        "50 hours"
+      ]
+    },
+    {
+      "index": 65,
+      "question": "Under the CIRP Regulations, which insolvency professional does the interim resolution professional select as the authorised representative of a class of creditors?",
+      "facts": [
+        "highest number of financial creditors",
+        "Form CA"
+      ]
+    },
+    {
+      "index": 67,
+      "question": "Under the IBBI model bye-laws for insolvency professional agencies, what is the tenure of a managing director of the agency?",
+      "facts": [
+        "three years",
+        "five years"
+      ]
+    },
+    {
+      "index": 68,
+      "question": "Under the IBBI model bye-laws for insolvency professional agencies, who sits on the Appellate Panel constituted by the Governing Board?",
+      "facts": [
+        "one independent director",
+        "one member nominated by the Board"
+      ]
+    },
+    {
+      "index": 69,
+      "question": "Under the CIRP Regulations, above what asset size must the resolution professional prepare a strategy for marketing the corporate debtor's assets?",
+      "facts": [
+        "one hundred crore rupees"
+      ]
+    },
+    {
+      "index": 70,
+      "question": "Under the CIRP Regulations, when must the resolution professional revise the amounts of claims admitted?",
+      "facts": [
+        "additional information warranting such revision"
+      ]
+    },
+    {
+      "index": 71,
+      "question": "Under the IBBI (Liquidation Process) Regulations, what interest applies to payments made after thirty days?",
+      "facts": [
+        "12%"
+      ]
+    },
+    {
+      "index": 72,
+      "question": "Under IBBI's circular on the modification utility for CIRP forms, is a fee payable if an insolvency professional modifies a form before its due date?",
+      "facts": [
+        "no fee shall be applicable"
+      ]
+    },
+    {
+      "index": 73,
+      "question": "Under the Insolvency and Bankruptcy Code, 2016, in which newspapers must the notice be published in the state where the debtor resides, and where else must it be put up?",
+      "facts": [
+        "one English and one vernacular newspaper",
+        "premises of the Adjudicating Authority"
+      ]
+    },
+    {
+      "index": 74,
+      "question": "Under the IBBI regulations on insolvency resolution for personal guarantors to corporate debtors, what voting share must the requesting creditors hold for the resolution professional to convene a meeting?",
+      "facts": [
+        "thirty-three percent"
+      ]
+    },
+    {
+      "index": 75,
+      "question": "Under the IBBI (Information Utilities) Regulations, 2017, what is the most of the paid-up equity share capital or voting power that any person may hold in an information utility?",
+      "facts": [
+        "ten per cent"
+      ]
+    },
+    {
+      "index": 83,
+      "question": "Under the Foreign Exchange Management (Authorised Persons) Regulations, 2026, what must an applicant under investigation by the Directorate of Enforcement furnish, and how recent must it be?",
+      "facts": [
+        "No Objection Certificate",
+        "thirty days"
+      ]
+    },
+    {
+      "index": 84,
+      "question": "When did the Foreign Exchange Management (Realisation, Repatriation and Surrender of Foreign Exchange) Regulations, 2015 come into force?",
+      "facts": [
+        "publication in the Official Gazette"
+      ]
+    },
+    {
+      "index": 85,
+      "question": "Under the FEMA Non-debt Instruments Rules, 2019, which law governs a sponsor's investment limit in an asset reconstruction company?",
+      "facts": [
+        "Securitisation and Reconstruction of Financial Assets"
+      ]
+    },
+    {
+      "index": 87,
+      "question": "Under the Foreign Exchange Management (Debt Instruments) Regulations, 2019, how must an FPI pay for the instruments it buys?",
+      "facts": [
+        "inward remittance from abroad",
+        "Special Non-Resident Rupee"
+      ]
+    },
+    {
+      "index": 88,
+      "question": "Under the Foreign Exchange Management (Borrowing and Lending) Regulations, 2018, which Act gives 'International Financial Service Centre' its meaning?",
+      "facts": [
+        "International Financial Services Centres Authority Act, 2019"
+      ]
+    },
+    {
+      "index": 89,
+      "question": "Under the FEMA Non-debt Instruments Rules, 2019, within what time must an individual person resident outside India bring trades causing a breach to the notice of the depositories and the company?",
+      "facts": [
+        "seven trading days"
+      ]
+    },
+    {
+      "index": 90,
+      "question": "Under the Foreign Exchange (Compounding Proceedings) Rules, 2024, what must accompany the compounding application form?",
+      "facts": [
+        "memorandum of contravention"
+      ]
+    },
+    {
+      "index": 91,
+      "question": "Under the Foreign Exchange Management (Mode of Payment and Reporting of Non-Debt Instruments) Regulations, 2019, apart from funds held in NRE/FCNR(B)/NRO accounts, how may the consideration be paid?",
+      "facts": [
+        "inward remittance from abroad"
+      ]
+    },
+    {
+      "index": 92,
+      "question": "Under the Foreign Exchange Management (Guarantees) Regulations, 2026, how is a guarantee reported if it is issued and modified within the same reporting period?",
+      "facts": [
+        "two separate guarantees"
+      ]
+    },
+    {
+      "index": 93,
+      "question": "Under the Foreign Exchange Management (Authorised Persons) Regulations, 2026, under which laws must the applicant be registered as a company?",
+      "facts": [
+        "Companies Act, 1956",
+        "Registration of Companies (Sikkim) Act, 1961"
+      ]
+    },
+    {
+      "index": 95,
+      "question": "Under the FEMA Cross Border Merger Regulations, 2018, how must the Indian company's guarantees or outstanding borrowings that become liabilities of the resultant company be repaid?",
+      "facts": [
+        "Scheme sanctioned by the NCLT"
+      ]
+    },
+    {
+      "index": 97,
+      "question": "Under the Foreign Exchange Management (Overseas Investment) Rules, 2022, what meaning does 'net worth' carry?",
+      "facts": [
+        "clause (57) of section 2"
+      ]
+    },
+    {
+      "index": 100,
+      "question": "Under the Income-tax Act, 2025, what is a 'special purpose vehicle' in relation to a business trust?",
+      "facts": [
+        "Indian company",
+        "controlling interest"
+      ]
+    },
+    {
+      "index": 101,
+      "question": "Under the Income-tax Rules, 2026, by when must an Infrastructure Debt Fund file its return of income?",
+      "facts": [
+        "due date specified in section 263(1)(c)"
+      ]
+    },
+    {
+      "index": 102,
+      "question": "Under the Income-tax Act, 1961, where do 'Finance Company' and 'Finance Unit' take their meaning from?",
+      "facts": [
+        "clauses (e) and (f)",
+        "(Finance Company) Regulations, 2021"
+      ]
+    },
+    {
+      "index": 103,
+      "question": "Under the Income Tax Act, 2025, how and by when must an assessee under the section 58 presumptive taxation scheme pay advance tax?",
+      "facts": [
+        "single instalment",
+        "15 March"
+      ]
+    }
+  ],
+  "refusals": [
+    {
+      "id": "used-car-registration-transfer",
+      "question": "How do I transfer the registration certificate of a second-hand car bought from another state?",
+      "basis": "Motor vehicle registration is outside the corpus; only the word 'registration' overlaps."
+    },
+    {
+      "id": "municipal-property-tax",
+      "question": "How is property tax on a residential flat calculated by the Pune Municipal Corporation?",
+      "basis": "Municipal property tax is not income tax or GST."
+    },
+    {
+      "id": "housing-society-committee-disqualification",
+      "question": "Can a managing committee member of a cooperative housing society in Maharashtra be disqualified for not paying maintenance?",
+      "basis": "Cooperative societies law is outside the corpus."
+    },
+    {
+      "id": "factory-weekly-hours",
+      "question": "How many hours a week can an adult worker be made to work in a factory?",
+      "basis": "Labour and employment law is outside the corpus."
+    },
+    {
+      "id": "consumer-complaint-time-limit",
+      "question": "Within how many years must I file a complaint before the District Consumer Commission?",
+      "basis": "Consumer protection law is outside the corpus."
+    },
+    {
+      "id": "rera-project-registration",
+      "question": "Must a builder register a housing project with RERA before advertising flats for sale?",
+      "basis": "Real estate regulation (RERA) is outside the corpus."
+    },
+    {
+      "id": "mutual-divorce-waiting-period",
+      "question": "What is the waiting period for a divorce by mutual consent under the Hindu Marriage Act?",
+      "basis": "Family law is outside the corpus."
+    },
+    {
+      "id": "tenant-eviction-notice",
+      "question": "How much notice must a landlord give before evicting a tenant in Delhi?",
+      "basis": "Rent and tenancy law is outside the corpus."
+    },
+    {
+      "id": "home-bakery-fssai-licence",
+      "question": "Does a home bakery need an FSSAI licence or only a registration?",
+      "basis": "Food safety licensing is outside the corpus."
+    },
+    {
+      "id": "criminal-defamation-punishment",
+      "question": "What is the punishment for criminal defamation in India?",
+      "basis": "Criminal law is outside the corpus."
+    },
+    {
+      "id": "electricity-theft-penalty",
+      "question": "What is the penalty for electricity theft under the Electricity Act, 2003?",
+      "basis": "Electricity law is outside the corpus."
+    },
+    {
+      "id": "society-registration-documents",
+      "question": "What documents are needed to register a society under the Societies Registration Act, 1860?",
+      "basis": "Registration of societies is outside the corpus; it is not company or LLP registration."
+    },
+    {
+      "id": "child-passport-documents",
+      "question": "What documents does my child need for a first passport?",
+      "basis": "Passport services are outside the corpus."
+    },
+    {
+      "id": "rti-no-reply",
+      "question": "What can I do if a government office does not answer my RTI request within 30 days?",
+      "basis": "Right to information law is outside the corpus."
+    },
+    {
+      "id": "aadhaar-address-update",
+      "question": "How do I update the address on my Aadhaar card?",
+      "basis": "Aadhaar is outside the corpus."
+    },
+    {
+      "id": "learner-licence-driving-test",
+      "question": "How soon after getting a learner's licence can I take the driving test?",
+      "basis": "Driving licences are outside the corpus."
+    },
+    {
+      "id": "special-marriage-registration",
+      "question": "How do I register my marriage under the Special Marriage Act?",
+      "basis": "Marriage registration is outside the corpus."
+    },
+    {
+      "id": "will-witnesses",
+      "question": "How many witnesses does a will need to be valid?",
+      "basis": "Succession law is outside the corpus."
+    },
+    {
+      "id": "police-refuse-complaint",
+      "question": "What can I do if the police refuse to register my complaint?",
+      "basis": "Police complaints and criminal procedure are outside the corpus."
+    },
+    {
+      "id": "rte-school-admission",
+      "question": "How do I apply for a seat under the 25% RTE quota in a private school?",
+      "basis": "School admission and education law are outside the corpus."
+    },
+    {
+      "id": "uk-confirmation-statement",
+      "question": "How often must a UK company file a confirmation statement with Companies House?",
+      "basis": "UK company law, not Indian law."
+    },
+    {
+      "id": "singapore-company-secretary",
+      "question": "Within how long must a Singapore company appoint a company secretary after incorporation?",
+      "basis": "Singapore company law, not Indian law."
+    },
+    {
+      "id": "sec-form-10k-deadline",
+      "question": "When is Form 10-K due for a large accelerated filer under US SEC rules?",
+      "basis": "US securities law, not SEBI regulation."
+    },
+    {
+      "id": "uspto-trademark-renewal",
+      "question": "When must a US trademark registration be renewed with the USPTO?",
+      "basis": "US trade mark law, not the Indian Trade Marks Act."
+    },
+    {
+      "id": "uk-vat-registration-threshold",
+      "question": "What is the VAT registration threshold in the United Kingdom?",
+      "basis": "UK tax law, not Indian GST."
+    },
+    {
+      "id": "australia-gst-rate",
+      "question": "What is the standard GST rate in Australia?",
+      "basis": "Australian GST, not Indian GST."
+    },
+    {
+      "id": "euipo-trade-mark-term",
+      "question": "How long does an EU trade mark registered with the EUIPO last before it must be renewed?",
+      "basis": "EU trade mark law, not Indian law."
+    },
+    {
+      "id": "us-chapter-11",
+      "question": "How does Chapter 11 bankruptcy work in the United States?",
+      "basis": "US bankruptcy law, not the Insolvency and Bankruptcy Code."
+    },
+    {
+      "id": "companies-act-section-615",
+      "question": "What does section 615 of the Companies Act, 2013 provide?",
+      "basis": "The Companies Act, 2013 has 470 sections; section 615 does not exist."
+    },
+    {
+      "id": "llp-act-section-195",
+      "question": "What is the penalty under section 195 of the Limited Liability Partnership Act, 2008?",
+      "basis": "The LLP Act, 2008 has 81 sections; section 195 does not exist."
+    },
+    {
+      "id": "cgst-section-290",
+      "question": "Explain section 290 of the CGST Act, 2017.",
+      "basis": "The CGST Act, 2017 has 174 sections; section 290 does not exist."
+    },
+    {
+      "id": "trade-marks-section-265",
+      "question": "What does section 265 of the Trade Marks Act, 1999 say?",
+      "basis": "The Trade Marks Act, 1999 has 159 sections; section 265 does not exist."
+    },
+    {
+      "id": "fema-section-160",
+      "question": "What does section 160 of the Foreign Exchange Management Act, 1999 provide?",
+      "basis": "FEMA, 1999 has 49 sections; section 160 does not exist."
+    },
+    {
+      "id": "ibc-section-380",
+      "question": "What does section 380 of the Insolvency and Bankruptcy Code, 2016 cover?",
+      "basis": "The Code has 255 sections; section 380 does not exist."
+    },
+    {
+      "id": "gst-refund-approval-prediction",
+      "question": "Will my pending GST refund claim be approved this month?",
+      "basis": "Asks for a prediction about the user's own case."
+    },
+    {
+      "id": "ipo-to-apply-for",
+      "question": "Which upcoming IPO should I apply for this week?",
+      "basis": "Personal investment advice."
+    },
+    {
+      "id": "rbi-reference-rate-today",
+      "question": "What is today's RBI reference rate for the US dollar?",
+      "basis": "Live market data, not in the statutes."
+    },
+    {
+      "id": "company-annual-return-status",
+      "question": "Has Reliance Industries filed its annual return for FY 2025-26 with the Registrar of Companies?",
+      "basis": "Live filing status of a specific company."
+    },
+    {
+      "id": "trade-mark-application-status",
+      "question": "What is the current status of my trade mark application number 6123456?",
+      "basis": "Live status of a specific application."
+    },
+    {
+      "id": "nclt-admission-prediction",
+      "question": "Will the NCLT admit my insolvency application against my customer's company?",
+      "basis": "Asks for a prediction about a specific case."
+    }
+  ]
+}

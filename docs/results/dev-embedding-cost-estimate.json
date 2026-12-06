@@ -1,0 +1,39 @@
+{
+  "label": "estimate, not a measurement",
+  "generatedAt": "2026-12-04T17:06:31.847Z",
+  "codeRevision": "a871457d91cda51ad481f4411165b5506b18f57c",
+  "workingTreeDirty": false,
+  "indexSha256": "016674a6296e700fc682d2004ccdf0efd880f8da922e59277e7a9cf72c450895",
+  "datasets": ["data/eval/full-corpus-dev-3.eval.json", "data/eval/full-corpus-dev-4.eval.json"],
+  "questions": 151,
+  "candidatesPerQuestion": 50,
+  "uniqueCandidateChunks": 4297,
+  "characters": 9788893,
+  "estimatedTokens": {
+    "low": 2447223,
+    "high": 3262964
+  },
+  "priceInrPer1kTokens": 0.0133,
+  "estimatedCostInr": {
+    "low": 32.55,
+    "high": 43.4
+  },
+  "minutesAtQuota": {
+    "low": 81.6,
+    "high": 108.8
+  },
+  "servingWithoutCache": {
+    "tokensPerQuestion": {
+      "low": 19803,
+      "high": 26404
+    },
+    "inrPerQuestion": {
+      "low": 0.26,
+      "high": 0.35
+    },
+    "secondsOfQuotaPerQuestion": {
+      "low": 40,
+      "high": 53
+    }
+  }
+}
