@@ -71,9 +71,7 @@ class AnswerVerificationReport:
 
 
 class AnswerVerifier(Protocol):
-    async def verify(
-        self, answer: str, evidence: Sequence[RagEvidence]
-    ) -> AnswerVerificationReport: ...
+    async def verify(self, answer: str, evidence: Sequence[RagEvidence]) -> AnswerVerificationReport: ...
 
 
 class ClaimSupportClassifier(Protocol):
@@ -88,9 +86,7 @@ EVIDENCE_FRAMING = js_re(
     'iu',
 )
 # Model notes in brackets: "[the supplied extract ends before ...]".
-EVIDENCE_NOTE = js_re(
-    r'\s*\[(?:the |this )?(?:supplied|provided|quoted|retrieved)\b[^\]]{0,200}\]', 'giu'
-)
+EVIDENCE_NOTE = js_re(r'\s*\[(?:the |this )?(?:supplied|provided|quoted|retrieved)\b[^\]]{0,200}\]', 'giu')
 
 
 def asserted_text(text: str) -> str:
@@ -178,9 +174,7 @@ def verbatim_copy(claim: str, passages: Sequence[str]) -> Literal['same', 'edite
                 continue
             # Edit words before the first core word are not compared: the claim
             # may begin mid-sentence.
-            if all(
-                source_edits[start + offset] == claim_edits[offset] for offset in range(1, size)
-            ):
+            if all(source_edits[start + offset] == claim_edits[offset] for offset in range(1, size)):
                 return 'same'
             edited = True
     return 'edited' if edited else None
@@ -216,9 +210,7 @@ MAX_REPLACED_SOURCE_WORDS = 6
 
 def substitutes_term(claim: str, span: str) -> bool:
     """Whether a claim copies a source span but replaces a few meaningful words."""
-    claim_words = [
-        alignment_stem(word) for word in words_of(FRAMING_PHRASE.sub('', claim, count=1))
-    ]
+    claim_words = [alignment_stem(word) for word in words_of(FRAMING_PHRASE.sub('', claim, count=1))]
     if len(claim_words) < MIN_SUBSTITUTION_CLAIM_WORDS:
         return False
     span_words = [alignment_stem(word) for word in words_of(span)]
@@ -267,10 +259,9 @@ def substitutes_term(claim: str, span: str) -> bool:
     last_claim, last_span = pairs[-1]
     head = claim_words[:first_claim]
     tail = claim_words[last_claim + 1 :]
-    return (
-        len(head) > 0
-        and replaces(head, span_words[max(0, first_span - len(head) - 2) : first_span])
-    ) or (len(tail) > 0 and replaces(tail, span_words[last_span + 1 : last_span + 3 + len(tail)]))
+    return (len(head) > 0 and replaces(head, span_words[max(0, first_span - len(head) - 2) : first_span])) or (
+        len(tail) > 0 and replaces(tail, span_words[last_span + 1 : last_span + 3 + len(tail)])
+    )
 
 
 DISCLAIMER_MARKERS = [
@@ -354,20 +345,13 @@ class DeterministicClaimVerifier:
     def __post_init__(self) -> None:
         if self.support_threshold <= 0 or self.support_threshold > 1:
             raise ValueError('supportThreshold must be within (0, 1]')
-        if (
-            self.contradiction_threshold < self.support_threshold
-            or self.contradiction_threshold > 1
-        ):
+        if self.contradiction_threshold < self.support_threshold or self.contradiction_threshold > 1:
             raise ValueError('contradictionThreshold must be within [supportThreshold, 1]')
 
-    async def verify(
-        self, answer: str, evidence: Sequence[RagEvidence]
-    ) -> AnswerVerificationReport:
+    async def verify(self, answer: str, evidence: Sequence[RagEvidence]) -> AnswerVerificationReport:
         prepared = [prepare_passage(item) for item in evidence]
         claims: list[VerifiedClaim] = []
-        for index, (text, lead_in) in enumerate(
-            extract_claim_contexts(answer, self.min_claim_characters), start=1
-        ):
+        for index, (text, lead_in) in enumerate(extract_claim_contexts(answer, self.min_claim_characters), start=1):
             claims.append(await self._classify(f'claim_{index}', text, prepared, lead_in))
         return summarize(
             claims,
@@ -407,36 +391,23 @@ class DeterministicClaimVerifier:
                 for item in prepared
                 if item.evidence.section_identifier.upper() in cited_sections or page_named(item)
             ]
-            referenced_by_bound = {
-                section for item in bound for section in extract_cited_sections(item.evidence.text)
-            }
-            missing = [
-                s for s in cited_sections if s not in retrieved and s not in referenced_by_bound
-            ]
+            referenced_by_bound = {section for item in bound for section in extract_cited_sections(item.evidence.text)}
+            missing = [s for s in cited_sections if s not in retrieved and s not in referenced_by_bound]
             bound_support = best_support(claim_tokens, bound)
-            if (
-                not bound
-                or missing
-                or bound_support is None
-                or bound_support.score < self.support_threshold
-            ):
+            if not bound or missing or bound_support is None or bound_support.score < self.support_threshold:
                 citation_phrases = citation_contexts(text)
                 mentioning = [
                     item
                     for item in prepared
                     if item not in bound
                     and citation_phrases
-                    and all(
-                        phrase in strip_punctuation(item.normalized) for phrase in citation_phrases
-                    )
+                    and all(phrase in strip_punctuation(item.normalized) for phrase in citation_phrases)
                 ]
                 quoted = best_support(claim_tokens, mentioning)
                 if quoted is not None and quoted.score >= self.contradiction_threshold:
                     scope = mentioning
                 elif not bound or missing:
-                    return verdict(
-                        base, 'unverified_citation', ['cited_section_not_retrieved'], 0, [], None
-                    )
+                    return verdict(base, 'unverified_citation', ['cited_section_not_retrieved'], 0, [], None)
                 else:
                     scope = bound
             else:
@@ -474,22 +445,15 @@ class DeterministicClaimVerifier:
             ]
             fragments = [part for part in fragments if len(part) >= 8]
             if not fragments or not any(
-                any(
-                    all(part in source for part in fragments)
-                    for source in quotation_sources(item.evidence.text)
-                )
+                any(all(part in source for part in fragments) for source in quotation_sources(item.evidence.text))
                 for item in scope
             ):
                 return verdict(base, 'unverified_quotation', ['quotation_not_found'], 0, [], None)
 
         best = best_support(claim_tokens, scope)
-        unsupported_reason = (
-            'cited_passage_does_not_support' if cited_sections else 'no_lexical_support'
-        )
+        unsupported_reason = 'cited_passage_does_not_support' if cited_sections else 'no_lexical_support'
         if best is None or best.score < self.support_threshold:
-            return verdict(
-                base, 'unsupported', [unsupported_reason], best.score if best else 0, [], None
-            )
+            return verdict(base, 'unsupported', [unsupported_reason], best.score if best else 0, [], None)
 
         matched = [best.passage]
         reasons: list[str] = []
@@ -513,8 +477,7 @@ class DeterministicClaimVerifier:
         missing_numbers = [
             value
             for value in claim_numbers
-            if value not in window_numbers
-            and not (is_year_or_date(value) and value in passage_dates)
+            if value not in window_numbers and not (is_year_or_date(value) and value in passage_dates)
         ]
         asserted_tokens = set(content_tokens(FRAMING_PHRASE.sub('', text, count=1)))
         alternative_tokens = asserted_tokens if asserted_tokens else claim_tokens
@@ -524,9 +487,7 @@ class DeterministicClaimVerifier:
                 for index, unit in enumerate(passage.units):
                     window = passage.units[index : index + 3]
                     tokens = {token for item in window for token in item.tokens}
-                    if containment_score(alternative_tokens, tokens) < max(
-                        self.support_threshold, best.score - 0.2
-                    ):
+                    if containment_score(alternative_tokens, tokens) < max(self.support_threshold, best.score - 0.2):
                         continue
                     numbers = set(extract_numbers(' '.join(item.text for item in window)))
                     if len(unit.text) > 0 and all(value in numbers for value in claim_numbers):
@@ -545,9 +506,7 @@ class DeterministicClaimVerifier:
         copy = verbatim_copy(text, [item.evidence.text for item in scope])
         if copy == 'edited':
             downgrade('contradicted', 'verbatim_edit')
-        elif copy is None and (
-            substitutes_term(text, best.unit.text) or substitutes_term(text, best.window_text)
-        ):
+        elif copy is None and (substitutes_term(text, best.unit.text) or substitutes_term(text, best.window_text)):
             # Marked unsupported, not contradicted: on dev, faithful model
             # answers restating a referent tripped it.
             downgrade('unsupported', 'verbatim_substitution')
@@ -560,9 +519,7 @@ class DeterministicClaimVerifier:
             else best.unit.text
         )
         source_negated = is_negated(source_text)
-        same_cap = (
-            not claim_negated and states_positive_cap(text) and is_negated_cap_only(source_text)
-        )
+        same_cap = not claim_negated and states_positive_cap(text) and is_negated_cap_only(source_text)
         same_polarity_alternative = claim_negated != source_negated and any(
             (
                 is_negated(candidate) == claim_negated
@@ -599,9 +556,7 @@ class DeterministicClaimVerifier:
         ):
             downgrade('unsupported', 'modality_mismatch')
 
-        if denies_qualification(text) and any(
-            has_qualification(item.evidence.text) for item in scope
-        ):
+        if denies_qualification(text) and any(has_qualification(item.evidence.text) for item in scope):
             downgrade('contradicted', 'denies_source_qualification')
 
         if status == 'supported' and self.classifier is not None:
@@ -713,26 +668,19 @@ def page_names_section(text: str, section: str) -> bool:
     if section.upper() in extract_cited_sections(text):
         return True
     escaped = js_re(r'[^0-9A-Za-z]', 'gu').sub('', section)
-    return (
-        js_re(rf'(?:^|[\n.;:\]]\s*){escaped}\.\s*(?:\(\d|[A-Z])', 'u').search(nfkc(text))
-        is not None
-    )
+    return js_re(rf'(?:^|[\n.;:\]]\s*){escaped}\.\s*(?:\(\d|[A-Z])', 'u').search(nfkc(text)) is not None
 
 
 def citation_contexts(text: str) -> list[str]:
     words = [
         word
-        for word in js_re(r'\s+', 'u').split(
-            js_re(r'[^a-z0-9() ]+', 'gu').sub(' ', normalize_for_match(text))
-        )
+        for word in js_re(r'\s+', 'u').split(js_re(r'[^a-z0-9() ]+', 'gu').sub(' ', normalize_for_match(text)))
         if word
     ]
     phrases: list[str] = []
     for index, word in enumerate(words):
         following = words[index + 1] if index + 1 < len(words) else ''
-        if not js_re(r'^sections?$', 'u').search(word) or not js_re(
-            r'^\d{1,3}[a-z]{0,3}$', 'u'
-        ).search(following):
+        if not js_re(r'^sections?$', 'u').search(word) or not js_re(r'^\d{1,3}[a-z]{0,3}$', 'u').search(following):
             continue
         before = words[max(0, index - 2) : index]
         after = words[index + 2 : index + 4]
@@ -807,13 +755,8 @@ def is_disclaimer(sentence: str) -> bool:
     lowered = lower(sentence)
     return (
         any(marker in lowered for marker in DISCLAIMER_MARKERS)
-        or js_re(r'\bcurrentness\b.*\b(?:unverified|not verified)\b', 'u').search(lowered)
-        is not None
-        or (
-            not extract_numbers(sentence)
-            and not extract_cited_sections(sentence)
-            and is_meta_statement(lowered)
-        )
+        or js_re(r'\bcurrentness\b.*\b(?:unverified|not verified)\b', 'u').search(lowered) is not None
+        or (not extract_numbers(sentence) and not extract_cited_sections(sentence) and is_meta_statement(lowered))
     )
 
 
@@ -866,9 +809,7 @@ def extract_cited_section(text: str) -> str | None:
 
 
 # Polarity, modality and qualification signals.
-QUANTITY_LIMITS = js_re(
-    r'\bno[t]?\s+(?:more|less|later|earlier|fewer|exceeding|below|above)\b(?:\s+than)?', 'giu'
-)
+QUANTITY_LIMITS = js_re(r'\bno[t]?\s+(?:more|less|later|earlier|fewer|exceeding|below|above)\b(?:\s+than)?', 'giu')
 NEGATION = js_re(
     r"\b(?:not|no|never|nothing|neither|nor|none|cannot|can't|won't|shan't|isn't|aren't|doesn't|don't|need not)\b",
     'iu',
@@ -933,10 +874,7 @@ def modality(text: str) -> Modality:
         is not None
     )
     permission = (
-        js_re(r'\b(?:may|can|permitted|allowed|optional|entitled|discretion)\b', 'u').search(
-            cleaned
-        )
-        is not None
+        js_re(r'\b(?:may|can|permitted|allowed|optional|entitled|discretion)\b', 'u').search(cleaned) is not None
     )
     if obligation and permission:
         return 'mixed'
@@ -990,13 +928,13 @@ SCALES = {'hundred': 100, 'thousand': 1_000, 'lakh': 100_000, 'lakhs': 100_000, 
 ORDINALS = {'first': 1, 'second': 2, 'third': 3, 'fourth': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10}  # fmt: skip
 
 DAY = r'3[01]|[12]\d|0?[1-9]'
-MONTHS = r'january|february|march|april|may(?=[\s,.]*(?:\d|$|[;)]))|june|july|august|september|october|november|december'
+MONTHS = (
+    r'january|february|march|april|may(?=[\s,.]*(?:\d|$|[;)]))|june|july|august|september|october|november|december'
+)
 
 
 def _scale(digits: str, scale: str) -> str:
-    multiplier = (
-        100_000 if scale.startswith('lakh') else 10_000_000 if scale.startswith('crore') else 1_000
-    )
+    multiplier = 100_000 if scale.startswith('lakh') else 10_000_000 if scale.startswith('crore') else 1_000
     return js_number(js_round(float(digits.replace(',', '')) * multiplier))
 
 
@@ -1035,13 +973,9 @@ def extract_numbers(text: str) -> list[str]:
         found[f'd:{groups[0]}-{int(groups[1])}'] = None
         return ' '
 
-    dated = js_re(rf'(?<![\d/])\b({DAY})(?:st|nd|rd|th)?\s+(?:day\s+of\s+)?({MONTHS})\b', 'gu').sub(
-        day_month, cleaned
-    )
+    dated = js_re(rf'(?<![\d/])\b({DAY})(?:st|nd|rd|th)?\s+(?:day\s+of\s+)?({MONTHS})\b', 'gu').sub(day_month, cleaned)
     dated = js_re(rf'\b({MONTHS})\s+({DAY})(?:st|nd|rd|th)?\b(?![\d.])', 'gu').sub(month_day, dated)
-    for match in js_re(r'\b(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)(st|nd|rd|th)?\b', 'gu').finditer(
-        dated
-    ):
+    for match in js_re(r'\b(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)(st|nd|rd|th)?\b', 'gu').finditer(dated):
         value = js_number(float(match.group(1).replace(',', '')))
         found[f'o:{value}' if match.group(2) else f'n:{value}'] = None
     words = matches(js_re(r'[a-z]+', 'gu'), dated)
@@ -1079,12 +1013,103 @@ def extract_numbers(text: str) -> list[str]:
 
 
 MATCH_STOP_WORDS = frozenset(
-    'about above after again against and any are because been before being below between both '
-    'but came can come company could did does each for from further has have having her here his '
-    'how into its itself like may more most must not now off one only other our out over own said '
-    'same section shall she should some such than that the their them then there these they this '
-    'those through under until very was were what when where which while who will with within '
-    'would you your require requires required need needs act'.split()
+    [
+        'about',
+        'above',
+        'after',
+        'again',
+        'against',
+        'and',
+        'any',
+        'are',
+        'because',
+        'been',
+        'before',
+        'being',
+        'below',
+        'between',
+        'both',
+        'but',
+        'came',
+        'can',
+        'come',
+        'company',
+        'could',
+        'did',
+        'does',
+        'each',
+        'for',
+        'from',
+        'further',
+        'has',
+        'have',
+        'having',
+        'her',
+        'here',
+        'his',
+        'how',
+        'into',
+        'its',
+        'itself',
+        'like',
+        'may',
+        'more',
+        'most',
+        'must',
+        'not',
+        'now',
+        'off',
+        'one',
+        'only',
+        'other',
+        'our',
+        'out',
+        'over',
+        'own',
+        'said',
+        'same',
+        'section',
+        'shall',
+        'she',
+        'should',
+        'some',
+        'such',
+        'than',
+        'that',
+        'the',
+        'their',
+        'them',
+        'then',
+        'there',
+        'these',
+        'they',
+        'this',
+        'those',
+        'through',
+        'under',
+        'until',
+        'very',
+        'was',
+        'were',
+        'what',
+        'when',
+        'where',
+        'which',
+        'while',
+        'who',
+        'will',
+        'with',
+        'within',
+        'would',
+        'you',
+        'your',
+        'require',
+        'requires',
+        'required',
+        'need',
+        'needs',
+        'act',
+    ]
 )
 
 
@@ -1118,9 +1143,9 @@ def normalize_for_match(text: str) -> str:
 
 def clauses(text: str) -> list[str]:
     """Splits a source sentence where a new condition, contrast or proviso begins."""
-    parts = js_re(
-        r'\s*;\s*|,?\s+but\s+|,\s+and\s+if\s+|,?\s+provided\s+(?:further\s+|also\s+)?that\b', 'iu'
-    ).split(text)
+    parts = js_re(r'\s*;\s*|,?\s+but\s+|,\s+and\s+if\s+|,?\s+provided\s+(?:further\s+|also\s+)?that\b', 'iu').split(
+        text
+    )
     kept = [part.strip() for part in parts if js_re(r'[a-z]{3}', 'iu').search(part.strip())]
     return kept if kept else [text]
 
