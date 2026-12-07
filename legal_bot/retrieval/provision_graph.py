@@ -107,9 +107,9 @@ class ProvisionGraph:
                     continue
                 terms = [
                     normalize_term(match.group(1))
-                    for match in js_re(
-                        r'(?:[―“"‘]|̳)+\s*([A-Za-z][A-Za-z \'-]{1,60}?)\s*[‖”"‘’]+', 'gu'
-                    ).finditer(head.group(2))
+                    for match in js_re(r'(?:[―“"‘]|̳)+\s*([A-Za-z][A-Za-z \'-]{1,60}?)\s*[‖”"‘’]+', 'gu').finditer(
+                        head.group(2)
+                    )
                 ]
                 terms = [term for term in terms if len(term) >= 3]
                 if not terms or not js_re(r'\b(?:means|includes)\b', 'u').search(js_slice(clause, 300)):

@@ -11,8 +11,37 @@ from typing import Literal
 from legal_bot.jsregex import js_re, lower, matches, nfkc
 
 SEARCH_STOP_WORDS = frozenset(
-    'about according and are does evidence explain for from give how into key list main '
-    'materials me of should state steps the this under what when where which with'.split()
+    [
+        'about',
+        'according',
+        'and',
+        'are',
+        'does',
+        'evidence',
+        'explain',
+        'for',
+        'from',
+        'give',
+        'how',
+        'into',
+        'key',
+        'list',
+        'main',
+        'materials',
+        'me',
+        'of',
+        'should',
+        'state',
+        'steps',
+        'the',
+        'this',
+        'under',
+        'what',
+        'when',
+        'where',
+        'which',
+        'with',
+    ]
 )
 
 

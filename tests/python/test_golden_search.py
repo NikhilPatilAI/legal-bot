@@ -41,10 +41,7 @@ def test_search_matches_typescript(name: str, index: str) -> None:
         evidence = retrievers[case['configuration']].search(
             RagQueryInput(question=case['question'], result_limit=case['resultLimit'])
         )
-        actual = [
-            [item.chunk_id, item.section_identifier, item.score, item.official_source_url]
-            for item in evidence
-        ]
+        actual = [[item.chunk_id, item.section_identifier, item.score, item.official_source_url] for item in evidence]
         if actual != case['evidence']:
             found.append((case['configuration'], case['question'][:80], case['resultLimit']))
     assert len(expected) > 100

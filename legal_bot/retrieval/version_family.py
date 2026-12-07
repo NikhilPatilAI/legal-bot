@@ -52,8 +52,8 @@ def instrument_family(title: str) -> str:
         (r'\b(?:updated|amended)\b', ' '),
     ):
         family = js_re(pattern, 'gu').sub(replacement, family)
-    for pattern, short in LONG_NAMES:
-        family = pattern.sub(short, family)
+    for long_name, short in LONG_NAMES:
+        family = long_name.sub(short, family)
     # "Part A" is the rules text; "Part B" is the forms, a separate document.
     family = js_re(r'\bpart a\b', 'gu').sub(' ', family)
     family = js_re(r'\bpart b\b', 'gu').sub(' forms ', family)

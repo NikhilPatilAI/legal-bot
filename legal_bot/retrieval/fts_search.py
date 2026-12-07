@@ -81,8 +81,7 @@ class FtsSearch:
             return self._document_rows
         rows: dict[str, list[int]] = {}
         for row_id, document in self.database.execute(
-            'SELECT f.rowid, c.document_id FROM corpus_chunks_fts f '
-            'JOIN corpus_chunks c ON c.chunk_id = f.chunk_id'
+            'SELECT f.rowid, c.document_id FROM corpus_chunks_fts f JOIN corpus_chunks c ON c.chunk_id = f.chunk_id'
         ):
             rows.setdefault(document, []).append(row_id)
         self._document_rows = rows

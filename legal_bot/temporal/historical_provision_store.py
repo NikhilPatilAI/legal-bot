@@ -19,7 +19,6 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
-
 from urllib.parse import urlsplit
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
@@ -167,9 +166,7 @@ class ProvisionHistoryDocument(_Model):
                 if version.text_review == 'primary_source_verified' and not any(
                     sources[locator.source_id].official for locator in version.text_evidence
                 ):
-                    raise ValueError(
-                        f'{version.version_id} claims primary text review without an official source'
-                    )
+                    raise ValueError(f'{version.version_id} claims primary text review without an official source')
         return self
 
 
@@ -232,9 +229,7 @@ class HistoricalProvisionStore:
     def from_file(
         cls, path: str | Path, minimum_date_evidence: MinimumDateEvidence = 'secondary_corroborated'
     ) -> HistoricalProvisionStore:
-        document = ProvisionHistoryDocument.model_validate(
-            json.loads(Path(path).resolve().read_text(encoding='utf-8'))
-        )
+        document = ProvisionHistoryDocument.model_validate(json.loads(Path(path).resolve().read_text(encoding='utf-8')))
         return cls(document, minimum_date_evidence)
 
     def covers(self, section: str) -> bool:

@@ -88,9 +88,7 @@ class ProvisionExpansionRetriever:
 
         expansions: list[RagEvidence] = []
         for rank, section in enumerate(top_sections):
-            section_text = '\n'.join(
-                item.text for item in primary if item.section_identifier.upper() == section
-            )
+            section_text = '\n'.join(item.text for item in primary if item.section_identifier.upper() == section)
             for definition in self._definitions_for(section_text, question_terms):
                 chunk_id = f'{definition.chunk.chunk_id}#def-{definition.clause}'
                 if chunk_id in present:

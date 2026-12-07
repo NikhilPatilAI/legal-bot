@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from legal_bot.jsregex import js_re, matches
 from legal_bot.questions import extract_section
 from legal_bot.retrieval import corpus_index_retriever as cir
 from legal_bot.retrieval.fts_query import build_fts_query
@@ -50,7 +51,7 @@ def test_heading_match() -> None:
         # The exporter wrote three variants per sentence and took the words
         # from the unchanged sentence, the first of the three.
         original = pairs[position - position % 3]['claim']
-        words = set(cir.matches(cir.js_re(r'[a-z]{4,}', 'gu'), original.lower()))
+        words = set(matches(js_re(r'[a-z]{4,}', 'gu'), original.lower()))
         actual = cir.heading_match(pair['passage'], words)
         if actual != pair['headingMatch']:
             found.append((pair['claim'][:60], actual, pair['headingMatch']))

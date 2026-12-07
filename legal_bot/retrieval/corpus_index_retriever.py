@@ -17,6 +17,7 @@ import json
 import math
 import sqlite3
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -60,9 +61,7 @@ class CorpusIndexRetriever:
         self.fallback = {'max_top_score': -40.0} if fallback is _UNSET else fallback
         self.database_path = Path(database_path).resolve()
         if not self.database_path.exists():
-            raise FileNotFoundError(
-                f'Corpus index not found at {self.database_path}; run legal-bot ingest'
-            )
+            raise FileNotFoundError(f'Corpus index not found at {self.database_path}; run legal-bot ingest')
         self.database = sqlite3.connect(
             f'file:{self.database_path.as_posix()}?mode=ro', uri=True, check_same_thread=False
         )
@@ -113,8 +112,10 @@ class CorpusIndexRetriever:
         )
         return self._status
 
-    def warm_up(self) -> None:
-        """Reads the index once so the OS caches it, then builds the row map."""
+    def warm_up(self) -> float:
+        """Reads the index once so the OS caches it, then builds the row map.
+        Returns the milliseconds it took."""
+        started = time.perf_counter()
         try:
             with open(self.database_path, 'rb') as handle:
                 while handle.read(4 * 1024 * 1024):
@@ -123,6 +124,7 @@ class CorpusIndexRetriever:
                 self.fts.rows_by_document()
         except OSError:
             pass
+        return (time.perf_counter() - started) * 1000
 
     def search(self, query: RagQueryInput) -> list[RagEvidence]:
         with self.lock:
@@ -183,12 +185,13 @@ class CorpusIndexRetriever:
                 row = dict(zip(names, values, strict=True))
                 if pattern.search(nfkc(row['text'])):
                     add(row)
+        operators: tuple[Literal['AND', 'OR'], ...] = ('AND', 'OR')
         if named:
-            for operator in ('AND', 'OR'):
+            for operator in operators:
                 for row in self.fts.scoped(build_fts_query(question, operator), named, pool):
                     add(row)
         routed = len(candidates)
-        for operator in ('AND', 'OR'):
+        for operator in operators:
             for row in self.fts.general(build_fts_query(question, operator), categories, pool):
                 add(row)
 
@@ -234,8 +237,7 @@ class CorpusIndexRetriever:
         for row in rows:
             source = row['final_pdf_url'] if row['final_pdf_url'] is not None else row['official_landing_url']
             names_section = requested is not None and (
-                js_re(rf'\bsection\s+{requested}\b', 'iu').search(f'{row["title"]}\n{row["text"]}')
-                is not None
+                js_re(rf'\bsection\s+{requested}\b', 'iu').search(f'{row["title"]}\n{row["text"]}') is not None
             )
             evidence.append(
                 RagEvidence(
@@ -247,9 +249,7 @@ class CorpusIndexRetriever:
                     section_heading=None,
                     page_start=row['page_start'],
                     page_end=row['page_end'],
-                    official_source_url=source
-                    if source and js_re(r'^https:\/\/', 'iu').search(source)
-                    else None,
+                    official_source_url=source if source and js_re(r'^https:\/\/', 'iu').search(source) else None,
                     effective_date=row['effective_date'],
                     retrieval_date=self.indexed_at,
                     sha256=row['source_sha256'],
@@ -269,8 +269,7 @@ class CorpusIndexRetriever:
             (document_id, version.date or 0)
             for document_id, version in self.documents.items()
             if any(
-                version.family == name
-                or (not year.search(name) and year.sub('', version.family, count=1) == name)
+                version.family == name or (not year.search(name) and year.sub('', version.family, count=1) == name)
                 for name in names
             )
         ]
@@ -293,7 +292,26 @@ class CorpusIndexRetriever:
 
 
 HEADING_STOP_WORDS = frozenset(
-    'what which when where must shall have does under with from that this many much there their india'.split()
+    [
+        'what',
+        'which',
+        'when',
+        'where',
+        'must',
+        'shall',
+        'have',
+        'does',
+        'under',
+        'with',
+        'from',
+        'that',
+        'this',
+        'many',
+        'much',
+        'there',
+        'their',
+        'india',
+    ]
 )
 
 
@@ -306,9 +324,7 @@ def heading_words(text: str) -> set[str]:
 
 
 HEADINGS = js_re(r'(?:^|\s)\d{1,3}[A-Z]{0,2}\.\s+([A-Z][A-Za-z ,\'()-]{2,90}?)\s*\.?\s*[—–-]', 'gu')
-DEFINED = js_re(
-    r'[“"―‖]\s*([A-Za-z][A-Za-z ,\'()-]{2,80}?)\s*[”"‖’]\s*(?:,[^,]{0,60},\s*)?(?:means|includes)\b', 'gu'
-)
+DEFINED = js_re(r'[“"―‖]\s*([A-Za-z][A-Za-z ,\'()-]{2,80}?)\s*[”"‖’]\s*(?:,[^,]{0,60},\s*)?(?:means|includes)\b', 'gu')
 
 
 def heading_match(text: str, question_words: set[str]) -> int:
@@ -428,9 +444,7 @@ def instrument_names(question: str, *, parentheses: bool = False) -> list[str]:
     return list(names)
 
 
-LEGACY_FONT_WORD = js_re(
-    r'^(?:Hkk[a-z]*|[a-z]*kk[A-Z][a-z]*|ljdkj|dEiuh|izk[a-z]*|[a-z]*[A-Z][a-z]*[A-Z][a-z]*)$', 'u'
-)
+LEGACY_FONT_WORD = js_re(r'^(?:Hkk[a-z]*|[a-z]*kk[A-Z][a-z]*|ljdkj|dEiuh|izk[a-z]*|[a-z]*[A-Z][a-z]*[A-Z][a-z]*)$', 'u')
 
 
 def text_quality(text: str) -> Literal['usable', 'devanagari', 'garbled', 'near_empty']:

@@ -4,13 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from legal_bot.ingestion.legal_section_chunker import LegalChunk
 from legal_bot.jsregex import js_re, lower, matches, nfkc
 from legal_bot.questions import extract_section
 from legal_bot.retrieval.provision_graph import ProvisionCorpus
-from legal_bot.ingestion.legal_section_chunker import LegalChunk
 from legal_bot.types import CategoryStatus, RagCorpusStatus, RagEvidence, RagQueryInput
 
-STOP_WORDS = frozenset('about and does explain for from is of requirement the under what'.split())
+STOP_WORDS = frozenset(
+    ['about', 'and', 'does', 'explain', 'for', 'from', 'is', 'of', 'requirement', 'the', 'under', 'what']
+)
 
 
 class LegalSectionJsonRetriever:
