@@ -4,14 +4,14 @@
 
 ```bash
 docker build -t legal-bot .
-docker run -p 3000:3000 -e API_KEYS="$(node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))")" legal-bot
+docker run -p 3000:3000 -e API_KEYS="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" legal-bot
 ```
 
 The image:
 
-- builds the TypeScript and the sample index at build time (`pnpm ingest`), then keeps only production dependencies;
-- runs as the unprivileged `node` user, works on a read-only filesystem (see `docker-compose.yml`), and has a `HEALTHCHECK` on `/ready`;
-- starts with `NODE_ENV=production`, which **refuses to start without `API_KEYS`** unless `PUBLIC_DEMO=true` is set explicitly.
+- installs the locked dependencies with uv (no development tools) and builds the sample index at build time (`legal-bot ingest`, pypdf);
+- runs as an unprivileged user, works on a read-only filesystem (see `docker-compose.yml`), and has a `HEALTHCHECK` on `/ready`;
+- starts with `APP_ENV=production`, which **refuses to start without `API_KEYS`** unless `PUBLIC_DEMO=true` is set explicitly.
 
 To serve a larger corpus, mount your index and point `INDEX_PATH` at it:
 
