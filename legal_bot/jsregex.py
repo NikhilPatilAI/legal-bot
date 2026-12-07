@@ -141,3 +141,20 @@ def js_number(value: float) -> str:
         sign = '-' if exponent.startswith('-') else '+'
         return f'{mantissa}e{sign}{exponent.lstrip("+-").lstrip("0") or "0"}'
     return text
+
+
+def utf16_length(text: str) -> int:
+    """``text.length`` in JavaScript: UTF-16 code units."""
+    return len(text) + sum(1 for character in text if ord(character) > 0xFFFF)
+
+
+def js_slice(text: str, length: int) -> str:
+    """``text.slice(0, length)``, counted in UTF-16 code units as JavaScript does."""
+    if text.isascii():
+        return text[:length]
+    units = 0
+    for index, character in enumerate(text):
+        units += 2 if ord(character) > 0xFFFF else 1
+        if units > length:
+            return text[:index]
+    return text
