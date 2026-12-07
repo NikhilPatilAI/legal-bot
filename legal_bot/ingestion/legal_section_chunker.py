@@ -9,6 +9,7 @@ characters, which is what the statute PDFs contain.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
@@ -78,18 +79,21 @@ def create_legal_chunks(
 
 def parse_sections(extracted: ExtractedDocument) -> list[SectionSpan]:
     text, page_at = _join_pages(extracted)
-    candidates = list(js_re(rf'(?:^|\n)(\d{{1,3}}[A-Z]{{0,3}})\.\s+([^\n]{{2,260}}?)\.\s*{DASH}\s*', 'gu').finditer(text))
+    candidates = list(
+        js_re(rf'(?:^|\n)(\d{{1,3}}[A-Z]{{0,3}})\.\s+([^\n]{{2,260}}?)\.\s*{DASH}\s*', 'gu').finditer(text)
+    )
     first = next((index for index, match in enumerate(candidates) if match.group(1) == '1'), -1)
     if first < 0:
         return []
     operative = []
     previous = 0
     for candidate in candidates[first:]:
-        number = int(js_re(r'^\d+', 'u').match(candidate.group(1)).group(0))  # type: ignore[union-attr]
-        if number < previous:
+        leading = js_re(r'^\d+', 'u').match(candidate.group(1))
+        value = int(leading.group(0)) if leading else 0
+        if value < previous:
             continue
         operative.append(candidate)
-        previous = number
+        previous = value
     sections: list[SectionSpan] = []
     for index, match in enumerate(operative):
         number = match.group(1)
@@ -163,7 +167,7 @@ def _chunk_section(manifest: SourceManifest, section: SectionSpan, max_character
     return chunks
 
 
-def _join_pages(extracted: ExtractedDocument) -> tuple[str, object]:
+def _join_pages(extracted: ExtractedDocument) -> tuple[str, Callable[[int], int]]:
     text = ''
     starts: list[tuple[int, int]] = []
     for page in extracted.pages:

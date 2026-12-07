@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 import unicodedata
-from functools import lru_cache
+from functools import cache
 
 import regex
 
@@ -34,9 +34,15 @@ _OUTSIDE = {
 }
 
 
-def _translate(source: str, dot_all: bool) -> str:
+_TERMINATOR = '\n\r\u2028\u2029'
+
+
+def _translate(source: str, dot_all: bool, multiline: bool = False) -> str:
     out: list[str] = []
     in_class = False
+    # Where the open class starts in `out`, and its negated escapes (D, W, S).
+    class_start = 0
+    negated: list[str] = []
     i = 0
     while i < len(source):
         char = source[i]
@@ -45,7 +51,9 @@ def _translate(source: str, dot_all: bool) -> str:
             if in_class and nxt in _IN_CLASS:
                 out.append(_IN_CLASS[nxt])
             elif in_class and nxt in 'DWS':
-                raise ValueError(f'Negated class escape \\{nxt} inside [] is not supported')
+                if out[class_start + 1 : class_start + 2] == ['^']:
+                    raise ValueError(f'Negated class escape \\{nxt} inside [^] is not supported')
+                negated.append(f'[^{_IN_CLASS[nxt.lower()]}]')
             elif not in_class and nxt in _OUTSIDE:
                 out.append(_OUTSIDE[nxt])
             elif nxt == 'u' and source[i + 2 : i + 3] == '{':
@@ -60,6 +68,15 @@ def _translate(source: str, dot_all: bool) -> str:
         if in_class:
             if char == ']':
                 in_class = False
+                if negated:
+                    # A class such as [a\S] matches what (?:[a]|[^<spaces>]) matches.
+                    positive = ''.join(out[class_start:]) + ']'
+                    del out[class_start:]
+                    parts = ([positive] if positive != '[]' else []) + negated
+                    out.append(f'(?:{"|".join(parts)})')
+                    negated = []
+                    i += 1
+                    continue
             elif char == '[':
                 # A literal "[" inside a class; Python's regex module would
                 # read it as a nested set.
@@ -69,6 +86,7 @@ def _translate(source: str, dot_all: bool) -> str:
             out.append(char)
         elif char == '[':
             in_class = True
+            class_start = len(out)
             out.append(char)
             if source[i + 1 : i + 2] == '^':
                 out.append('^')
@@ -77,7 +95,9 @@ def _translate(source: str, dot_all: bool) -> str:
                 # "[]" or "[^]" in JavaScript; "]" first is literal in Python.
                 raise ValueError('Empty character classes are not supported')
         elif char == '$':
-            out.append('\\Z')
+            out.append(f'(?=[{_TERMINATOR}]|\\Z)' if multiline else '\\Z')
+        elif char == '^' and multiline:
+            out.append(f'(?:(?<=[{_TERMINATOR}])|\\A)')
         elif char == '.' and not dot_all:
             out.append('[^\\n\\r\\u2028\\u2029]')
         else:
@@ -86,7 +106,7 @@ def _translate(source: str, dot_all: bool) -> str:
     return ''.join(out)
 
 
-@lru_cache(maxsize=None)
+@cache
 def js_re(source: str, flags: str = '') -> regex.Pattern[str]:
     """Compile a JavaScript pattern (``u`` semantics) with flags such as ``iu``.
 
@@ -98,9 +118,7 @@ def js_re(source: str, flags: str = '') -> regex.Pattern[str]:
         options |= regex.IGNORECASE
     if 's' in flags:
         options |= regex.DOTALL
-    if 'm' in flags:
-        raise ValueError('The m flag is not used in this project')
-    return regex.compile(_translate(source, 's' in flags), options)
+    return regex.compile(_translate(source, 's' in flags, 'm' in flags), options)
 
 
 def matches(pattern: regex.Pattern[str], text: str) -> list[str]:

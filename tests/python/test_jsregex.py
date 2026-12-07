@@ -1,3 +1,5 @@
+import pytest
+
 from legal_bot.jsregex import js_number, js_re, js_round, matches
 
 
@@ -30,6 +32,15 @@ def test_variable_length_lookbehind_and_case_insensitivity() -> None:
 
 def test_literal_bracket_inside_a_class() -> None:
     assert matches(js_re(r'[“"―‖\'‘[]', 'gu'), '[x"') == ['[', '"']
+
+
+def test_negated_escapes_inside_a_class() -> None:
+    # [\s\S] matches any character, line breaks included, as in JavaScript.
+    assert js_re(r'\nCHAPTER\s+[IVXLCDM]+\b[\s\S]*$', 'u').sub('', 'a\nCHAPTER XI\nrest\n', count=1) == 'a'
+    assert js_re(r'[x\d\W]+', 'u').fullmatch('x9-') is not None
+    assert js_re(r'[x\d\W]+', 'u').fullmatch('y') is None
+    with pytest.raises(ValueError, match='not supported'):
+        js_re(r'[^\S]', 'u')
 
 
 def test_rounding_and_number_strings_follow_javascript() -> None:
