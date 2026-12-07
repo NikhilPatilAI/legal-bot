@@ -745,6 +745,7 @@ dev = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "types-regex" },
 ]
 
 [package.metadata]
@@ -768,6 +769,7 @@ dev = [
     { name = "mypy", specifier = "==2.4.1" },
     { name = "pytest", specifier = "==9.2.0" },
     { name = "ruff", specifier = "==0.17.6" },
+    { name = "types-regex", specifier = "==2026.12.6.20261207" },
 ]
 
 [[package]]
@@ -1603,6 +1605,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ee/9f/c5201d42a484c061e528825fc8e2d565f5abd50a4ced6fb7d29c4ec99b2b/truststore-0.10.5.tar.gz", hash = "sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd", size = 28091, upload-time = "2026-10-12T22:27:31.808Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl", hash = "sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c", size = 19017, upload-time = "2026-10-12T22:27:30.377Z" },
+]
+
+[[package]]
+name = "types-regex"
+version = "2026.12.6.20261207"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e5/c2/704b893365a0d2e3b376e79e7ec090110a910185197e99120bbac402b72b/types_regex-2026.12.6.20261207.tar.gz", hash = "sha256:42317e412ba827692c04013c2bdb18bf8c6aa83bfd37a6af7766cb6d8fce6377", size = 14699, upload-time = "2026-12-07T10:39:23.907Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6c/21/ce6d391f1f0a772d133ca57f9582fca2c0add7d8819e372a5754506320ad/types_regex-2026.12.6.20261207-py3-none-any.whl", hash = "sha256:e4e2da3b53e989a64d5c8b0d4bafa41d7c2c17fe56e6efb012118ab6a5b66b98", size = 11224, upload-time = "2026-12-07T10:39:22.926Z" },
 ]
 
 [[package]]

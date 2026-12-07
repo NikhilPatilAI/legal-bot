@@ -346,7 +346,9 @@ class LegalRagService:
             if verification.qualification_not_mentioned_sections:
                 page = js_re(r'^page\s', 'iu')
                 named = ', '.join(
-                    f'page {js_re(r"^page\s+", "iu").sub("", item, count=1)}' if page.search(item) else f'section {item}'
+                    f'page {js_re(r"^page\s+", "iu").sub("", item, count=1)}'
+                    if page.search(item)
+                    else f'section {item}'
                     for item in verification.qualification_not_mentioned_sections
                 )
                 warnings.append(
@@ -438,7 +440,7 @@ class LegalRagService:
                 warnings.append(f'{item.fragment.label} was not yet in force on {as_of_date}.')
             if item.kind in ('unverified_version', 'unknown_date'):
                 warnings.append(
-                    f'{item.fragment.label} is excluded because no verified version is recorded for {as_of_date}.'  # type: ignore[union-attr]
+                    f'{item.fragment.label} is excluded because no verified version is recorded for {as_of_date}.'
                 )
         return [history.to_evidence(item.fragment, item.version) for item in matched], warnings
 
@@ -542,7 +544,12 @@ class DeterministicExtractComposer:
             return ''
         blocks = ['## Summary', '', *(f'- {sentence}' for sentence in sentences[:3])]
         if js_re(r'\b(?:checklist|steps?|what (?:do|should)|how (?:do|should))\b', 'iu').search(question):
-            blocks += ['', '## Compliance checklist', '', *(f'- [ ] {item}' for item in compliance_checklist(sentences))]
+            blocks += [
+                '',
+                '## Compliance checklist',
+                '',
+                *(f'- [ ] {item}' for item in compliance_checklist(sentences)),
+            ]
         return '\n'.join(blocks)
 
 
@@ -551,9 +558,9 @@ def readable_sentences(text: str) -> list[str]:
     # Statutory text often chains sub-sections with ":" or ";" rather than a
     # full stop; those boundaries are split too so one long page is not a
     # single oversized "sentence" that the length filter discards.
-    parts = js_re(
-        r'(?<=[.!?])\s+(?=(?:\(\d+\)\s*)?[A-Z])|(?<=[:;])\s+(?=\(\d{1,3}\)\s|Provided\b)', 'u'
-    ).split(normalized)
+    parts = js_re(r'(?<=[.!?])\s+(?=(?:\(\d+\)\s*)?[A-Z])|(?<=[:;])\s+(?=\(\d{1,3}\)\s|Provided\b)', 'u').split(
+        normalized
+    )
     sentences = [js_re(r'^\(\d+\)\s*', 'u').sub('', part, count=1).strip() for part in parts]
     return [
         sentence
@@ -563,9 +570,48 @@ def readable_sentences(text: str) -> list[str]:
 
 
 LEGAL_ENGLISH = frozenset(
-    'a and application be board class company date directors each every fee filed for form from has heading in '
-    'is notice of on opposition publication registration section shall source test text the to trademark under '
-    'verified where which with within'.split()
+    [
+        'a',
+        'and',
+        'application',
+        'be',
+        'board',
+        'class',
+        'company',
+        'date',
+        'directors',
+        'each',
+        'every',
+        'fee',
+        'filed',
+        'for',
+        'form',
+        'from',
+        'has',
+        'heading',
+        'in',
+        'is',
+        'notice',
+        'of',
+        'on',
+        'opposition',
+        'publication',
+        'registration',
+        'section',
+        'shall',
+        'source',
+        'test',
+        'text',
+        'the',
+        'to',
+        'trademark',
+        'under',
+        'verified',
+        'where',
+        'which',
+        'with',
+        'within',
+    ]
 )
 
 
@@ -617,7 +663,7 @@ def asks_for_case_outcome_or_live_data(question: str) -> bool:
     state the rule but not the outcome, a filing's status or today's figures."""
     return bool(
         js_re(
-            r"\bwill\s+(?:my|the\s+(?:nclt|nclat|tribunal|court|registrar|department|officer|authority))\b[^?]{0,80}\b(?:approve|approved|admit|admitted|accept|accepted|reject|rejected|grant|granted)\b",
+            r'\bwill\s+(?:my|the\s+(?:nclt|nclat|tribunal|court|registrar|department|officer|authority))\b[^?]{0,80}\b(?:approve|approved|admit|admitted|accept|accepted|reject|rejected|grant|granted)\b',
             'iu',
         ).search(question)
         or js_re(r"\b(?:status of my|my [a-z ]{0,30}application (?:number|no\.?)|today'?s)\b", 'iu').search(question)

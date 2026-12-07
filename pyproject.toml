@@ -15,6 +15,9 @@ dependencies = [
     "uvicorn==0.55.0",
 ]
 
+[project.scripts]
+legal-bot = "legal_bot.cli:main"
+
 [project.optional-dependencies]
 rerank = [
     "onnxruntime==1.32.0",
@@ -27,6 +30,7 @@ dev = [
     "mypy==2.4.1",
     "pytest==9.2.0",
     "ruff==0.17.6",
+    "types-regex==2026.12.6.20261207",
 ]
 
 [build-system]
@@ -37,11 +41,15 @@ build-backend = "hatchling.build"
 packages = ["legal_bot"]
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+# ruff format keeps code within the line length. The lines it leaves long are
+# regular expressions and word lists copied verbatim from the measured rules;
+# splitting them would risk changing what they match.
+ignore = ["E501", "SIM905"]
 
 [tool.ruff.format]
 quote-style = "single"
@@ -50,6 +58,11 @@ quote-style = "single"
 python_version = "3.12"
 strict = true
 packages = ["legal_bot"]
+
+[[tool.mypy.overrides]]
+# Optional "rerank" dependency without type information.
+module = ["onnxruntime"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests/python"]

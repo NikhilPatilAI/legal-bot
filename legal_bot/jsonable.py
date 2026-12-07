@@ -19,3 +19,22 @@ def to_json(value: Any) -> Any:
     if isinstance(value, (list, tuple)):
         return [to_json(item) for item in value]
     return value
+
+
+def js_values(value: Any) -> Any:
+    """Floats with integral values as ints, so JSON matches JavaScript's (12, not 12.0)."""
+    if isinstance(value, float) and value.is_integer() and abs(value) < 2**53:
+        return int(value)
+    if isinstance(value, dict):
+        return {key: js_values(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [js_values(item) for item in value]
+    return value
+
+
+def dumps(value: Any, indent: int | None = None) -> str:
+    """JSON as JavaScript's JSON.stringify writes it."""
+    import json
+
+    separators = (',', ': ') if indent else (',', ':')
+    return json.dumps(js_values(to_json(value)), ensure_ascii=False, indent=indent, separators=separators)
