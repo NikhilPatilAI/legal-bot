@@ -1,7 +1,8 @@
 """The index retriever returns the same pages, order, scores and labels as the
 TypeScript version. The indexes are not in the repository, so these tests run
-only where they exist (record the expected results with
-scripts/export-golden-search.ts)."""
+only where they exist. The expected results were recorded with
+scripts/export-golden-search.ts, which was removed with the TypeScript code
+(it is in the git history, commit 26fdb2b)."""
 
 from __future__ import annotations
 

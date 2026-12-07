@@ -1,34 +1,35 @@
 # syntax=docker/dockerfile:1
 
-# ---- build: install, compile TypeScript, build the sample search index ----
-FROM node:22.18.0-bookworm-slim AS build
+# ---- build: install pinned dependencies, build the sample search index ----
+FROM python:3.13.12-slim AS build
+COPY --from=ghcr.io/astral-sh/uv:0.12.4 /uv /bin/uv
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
-RUN corepack enable
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
-COPY tsconfig.json tsconfig.build.json ./
-COPY src src
-COPY scripts scripts
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+COPY legal_bot legal_bot
+RUN uv sync --frozen --no-dev --no-editable
 COPY data data
-RUN pnpm build \
- && NODE_NO_WARNINGS=1 node dist/scripts/ingest.js --report /tmp/ingest-report.json \
- && pnpm prune --prod
+RUN .venv/bin/legal-bot ingest --report /tmp/ingest-report.json
 
-# ---- runtime: compiled code, production dependencies and data only ----
-FROM node:22.18.0-bookworm-slim AS runtime
-ENV NODE_ENV=production \
+# ---- runtime: the virtual environment, data and web page only ----
+FROM python:3.13.12-slim AS runtime
+ENV PATH=/app/.venv/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    APP_ENV=production \
     HOST=0.0.0.0 \
-    PORT=3000 \
-    NODE_NO_WARNINGS=1
+    PORT=3000
 WORKDIR /app
-COPY --from=build --chown=node:node /app/package.json ./
-COPY --from=build --chown=node:node /app/node_modules node_modules
-COPY --from=build --chown=node:node /app/dist dist
-COPY --from=build --chown=node:node /app/data data
-COPY --chown=node:node web web
-# Runs as the unprivileged "node" user; the index and data are read-only at runtime.
-USER node
+RUN useradd --system --uid 10001 --no-create-home app
+COPY --from=build --chown=app:app /app/.venv .venv
+COPY --from=build --chown=app:app /app/data data
+COPY --chown=app:app web web
+# Runs as an unprivileged user; the index and data are read-only at runtime.
+USER app
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "dist/src/server.js"]
+  CMD ["python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:3000/ready', timeout=4).status == 200 else 1)"]
+CMD ["legal-bot", "serve"]

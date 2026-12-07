@@ -1,6 +1,6 @@
 """The Python evaluation script must reproduce the TypeScript reports exactly.
 
-The golden reports were written by scripts/evaluate-legal-pipeline.ts with the
+The golden reports were written by the TypeScript evaluation script with the
 deterministic composer. Only wall-clock fields (latency, timestamps, warm-up
 time and the git revision) may differ.
 """
