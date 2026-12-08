@@ -61,7 +61,7 @@ packages = ["legal_bot"]
 
 [[tool.mypy.overrides]]
 # Optional "rerank" dependency without type information.
-module = ["onnxruntime"]
+module = ["onnxruntime", "tokenizers"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
