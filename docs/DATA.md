@@ -57,13 +57,13 @@ The project was developed against a private collection of **5,082 official PDFs*
 | `file`                                                                                                     | yes          | Path relative to the manifest; may not leave the folder                                                               |
 | `title`, `authority`                                                                                       | yes          | Shown in citations. Include "as amended up to DD.MM.YYYY" in the title for consolidations, so the newest version wins |
 | `legalCategory`                                                                                            | yes          | `companies`, `llp`, `sebi`, `gst`, `trademarks`, `ibbi`, `rbi-fema`, `income-tax`, `case-law`                         |
-| `finalPdfUrl` / `officialLandingUrl`                                                                       | at least one | Must be HTTPS on the official-host allow-list (`src/rag/ingestion/manifest.ts`) unless `--allow-unofficial`           |
+| `finalPdfUrl` / `officialLandingUrl`                                                                       | at least one | Must be HTTPS on the official-host allow-list (`legal_bot/ingestion/manifest.py`) unless `--allow-unofficial`           |
 | `documentType`, `documentNumber`, `publicationDate`, `effectiveDate`, `amendmentDate`, `language`, `notes` | no           | Dates as `YYYY-MM-DD`                                                                                                 |
 
 3. Build or update the index:
 
 ```bash
-pnpm ingest -- --manifest path/to/manifest.json --index data/index/legal-bot.sqlite
+uv run legal-bot ingest --manifest path/to/manifest.json --index data/index/legal-bot.sqlite
 ```
 
 Re-running is incremental. Failures (unreadable PDFs, missing files, unofficial sources) are listed in `reports/ingest-report.json` and do not stop the run. Scanned PDFs without a text layer are indexed as `ocr_required` metadata-only entries; run OCR first to make their content searchable.

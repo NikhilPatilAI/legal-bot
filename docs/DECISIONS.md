@@ -60,12 +60,14 @@ One short record per key decision. Each gives the context, the options, the deci
 
 **Decision.** Keep SQLite (one file, no service). Rank inside FTS5 first and join only the best, deepening until the result is exact. The service checks the clock after each blocking step.
 
-**Consequences.** Same results, p50 2.8 s → 0.6 s on dev-3. One SQLite statement can still run past the deadline; a worker thread would fix that.
+**Consequences.** Same results, p50 2.8 s → 0.6 s on dev-3 (TypeScript). In the Python version search runs in a worker thread, so the deadline fires while SQLite is busy; the abandoned statement still uses CPU until it ends, and its request keeps one of the 4 answer slots until then.
 
-## 7. Node.js and TypeScript, not Python
+## 7. Python, after a first version in TypeScript
 
-**Context.** The product is an HTTP API with a browser UI.
+**Context.** The first version was one TypeScript codebase (Node.js, Fastify, pdf.js), and every published result was measured with it. Python is the usual language for retrieval and ML work, and the libraries this project uses or tried (numpy, onnxruntime, pypdf, the Azure SDKs) are first-class there.
 
-**Decision.** One TypeScript codebase for ingestion, retrieval, verification, API and evaluation, with built-in SQLite. No ML training is needed at serving time.
+**Options.** Keep TypeScript; rewrite in Python and measure everything again; rewrite in Python and prove equal output against the measured code.
 
-**Consequences.** Fewer ML libraries. The cross-encoder experiment used transformers.js (ONNX) as a dev dependency.
+**Decision.** Rewrite in Python and prove equal output. Before the TypeScript was removed, its outputs on the free benchmarks (search, answers, the verifier benchmark, evaluation reports) were recorded, and the Python code is tested against them ([`python-port-parity.json`](results/python-port-parity.json)). The rules were written as JavaScript regular expressions, whose meaning differs from Python's in small ways (`\b`, `\s`, `$`), so they run through a translation layer (`jsregex.py`) instead of being rewritten by hand. Measuring again would have cost model spend and reused frozen held-out sets, which the protocol forbids.
+
+**Consequences.** Where parity holds, the published numbers describe the Python code. PDF extraction is the exception: pypdf splits some pages differently, and on the sample index it lowered the right-document rate from 14 of 14 to 13 of 14 ([EVALUATION.md](EVALUATION.md)). Latency was not measured again. The translation layer keeps JavaScript semantics, which a Python reader may not expect.

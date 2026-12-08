@@ -1,0 +1,302 @@
+{
+  "generatedAt": "2026-12-07T16:47:52.490Z",
+  "codeRevision": "4b7fdea9b857297dfa5c840a5d490ae2987bbacd",
+  "workingTreeDirty": false,
+  "evidenceClass": "Python outputs compared for equality with outputs recorded from the TypeScript implementation; wall-clock fields (latency, timestamps, revision) are excluded from the comparison",
+  "goldenSource": "recorded from the TypeScript implementation; src/ is identical at f3db331 and on main",
+  "python": "3.13.12",
+  "command": [
+    "pytest",
+    "tests/python/test_golden_eval.py",
+    "tests/python/test_golden_search.py",
+    "tests/python/test_golden_service.py",
+    "tests/python/test_golden_retrieval.py",
+    "tests/python/test_golden_verifier_text.py"
+  ],
+  "pytestExitCode": 0,
+  "summary": {
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0
+  },
+  "goldens": [
+    {
+      "path": "tests/golden/eval-companies-act.json.gz",
+      "sha256": "8d0823cf22296c02c56f707c04114b8d4041df07d9d4a2ddb97436b8d553e805",
+      "recordedOutputs": 64
+    },
+    {
+      "path": "tests/golden/eval-sample-corpus.json.gz",
+      "sha256": "3857c4f25c226c0fcb3fee64328b2db77c9aa241acfd8976a5ab87973a42a92e",
+      "recordedOutputs": 25
+    },
+    {
+      "path": "tests/golden/facts.json.gz",
+      "sha256": "7ae8c1562ad6086f2a2465a626525a0c473e9c3c157b73a1868f37b867907fbd",
+      "recordedOutputs": 372
+    },
+    {
+      "path": "tests/golden/families-sample.json.gz",
+      "sha256": "655cb663cb31e4d6987abd133ec89b81a35e3f3e1648b5e7e23a1f0a9a0c89a9",
+      "recordedOutputs": 4
+    },
+    {
+      "path": "tests/golden/pairs.json.gz",
+      "sha256": "becb3e6e2228b531966d2ff61e2a6dffeb88e1c8bf3222406fb919a5af1e9905",
+      "recordedOutputs": 1683
+    },
+    {
+      "path": "tests/golden/sample-pdfjs-extraction.json.gz",
+      "sha256": "1111def08dda20fb9281f4627d43d9f63b9bf40531d1abcccbd7d447347f6f55",
+      "recordedOutputs": 4
+    },
+    {
+      "path": "tests/golden/service-sections.json.gz",
+      "sha256": "42261546abf11655d1fae85a616a49a2cf9ab4ce3d64ae3a65f032d2a8a19636",
+      "recordedOutputs": 222
+    },
+    {
+      "path": "tests/golden/text.json.gz",
+      "sha256": "bdd503952e568e979d63badf15e0f23e31c9c16f5bc02219986759abb087cdcd",
+      "recordedOutputs": 5780
+    },
+    {
+      "path": "tests/golden/verifier-benchmark.json.gz",
+      "sha256": "7768ccffbb24718e9293e5104c9eef440aaf816c0f07528612fc5d01fcc5bbb9",
+      "recordedOutputs": null
+    },
+    {
+      "path": "reports/golden-families-full.json",
+      "sha256": "29533537e3102cd3109cdbc5f48272e05fff8d9224d34af850b8fa84a50319ff",
+      "recordedOutputs": 5082
+    },
+    {
+      "path": "reports/golden-search-full.json",
+      "sha256": "74c94081783f8c875a41ec49fbf53abc399d325b7988cb61790fa6dbbdbb35cb",
+      "recordedOutputs": 1720
+    },
+    {
+      "path": "reports/golden-search-sample.json",
+      "sha256": "291fae01121757cb932f6141ea5d652334daa23af7ac4af121a7c1af9579c3ef",
+      "recordedOutputs": 1720
+    },
+    {
+      "path": "reports/golden-service-full.json",
+      "sha256": "bc5e7d4214c769c3170cd704cd68f6b95f2de4392910ddad4d07f89c4afc72d8",
+      "recordedOutputs": 400
+    },
+    {
+      "path": "reports/golden-service-sample.json",
+      "sha256": "cb2451617a3886f581878ac476c6a6d753a0d6165c53b0b68ce8eb7d96c540d2",
+      "recordedOutputs": 400
+    }
+  ],
+  "datasets": [
+    {
+      "path": "data/eval/sample-corpus.eval.json",
+      "sha256": "5ae2b2d9c5a6ed8a3f41d5d48eacc61b46bb4007bb2ddc3e7ea14443e7fc7a7c"
+    },
+    {
+      "path": "data/eval/companies-act-2013.eval.json",
+      "sha256": "d94743f29f2ef2cad4b8d92b4c2e219f47554cde8fe2e2616183a56a084b1863"
+    },
+    {
+      "path": "data/eval/full-corpus.eval.json",
+      "sha256": "7677374754b191eddc236ee3270d54da07d75477cf6fb756e5e8b8722c41f6f6"
+    },
+    {
+      "path": "data/eval/full-corpus-dev-3.eval.json",
+      "sha256": "db1b8343969e784831cd90bac22d4a2ffebbce688a14805be1399804140f490c"
+    },
+    {
+      "path": "data/eval/full-corpus-dev-4.eval.json",
+      "sha256": "593ec51974d10b5aee471df26b630bebcb1ee7c7e3340719397850d08f801867"
+    },
+    {
+      "path": "data/eval/unseen-laws.sections.json",
+      "sha256": "a9ef507e8edededc350a0f993b7b7dd5cb6f83bc36f437e67f55576fd98b555f"
+    },
+    {
+      "path": "data/eval/claim-verifier-paraphrases.json",
+      "sha256": "98826332155da6b0396952ea0bd310cc0279ba2ee74fa53039db91f8fa92757f"
+    },
+    {
+      "path": "data/eval/claim-verifier-paraphrases-unseen.json",
+      "sha256": "d701fc99b20d0040a8784ba426260db8d8f55854c566d5bb4d99d4cb012b83f7"
+    },
+    {
+      "path": "data/sections/companies-act-2013.sections.json",
+      "sha256": "11328873415eaf7fae4fd5ae99a7a0ae9f9c448f8b92c482fda754edb310d3c1"
+    },
+    {
+      "path": "data/history/companies-act-2013.history.json",
+      "sha256": "e518372088d1c8329c99b96a3d66c4998c7fa3f1aac1365cc36cb862e62a5bc4"
+    },
+    {
+      "path": "data/sample-pdfs/manifest.json",
+      "sha256": "7182483f217ab871b0215714f35bcef332a8fdd061da536ff7f31d7476db87cc"
+    }
+  ],
+  "indexes": [
+    {
+      "path": "data/index/legal-bot.sqlite",
+      "sha256": "d384413b26e5e5ef090e775f998b41e569e712d8285502b722f465eff464f21a"
+    },
+    {
+      "path": "data/index/full-corpus-index.sqlite",
+      "sha256": "016674a6296e700fc682d2004ccdf0efd880f8da922e59277e7a9cf72c450895"
+    }
+  ],
+  "tests": [
+    {
+      "test": "tests.python.test_golden_eval::test_sample_index_report_matches_typescript",
+      "outcome": "passed",
+      "seconds": 5.5
+    },
+    {
+      "test": "tests.python.test_golden_eval::test_companies_act_report_matches_typescript",
+      "outcome": "passed",
+      "seconds": 5.6
+    },
+    {
+      "test": "tests.python.test_golden_eval::test_verifier_benchmark_matches_typescript",
+      "outcome": "passed",
+      "seconds": 81.2
+    },
+    {
+      "test": "tests.python.test_golden_search::test_search_matches_typescript[sample-data/index/legal-bot.sqlite]",
+      "outcome": "passed",
+      "seconds": 63.5
+    },
+    {
+      "test": "tests.python.test_golden_search::test_search_matches_typescript[full-data/index/full-corpus-index.sqlite]",
+      "outcome": "passed",
+      "seconds": 1203.7
+    },
+    {
+      "test": "tests.python.test_golden_service::test_sections_pipeline_matches_typescript",
+      "outcome": "passed",
+      "seconds": 22
+    },
+    {
+      "test": "tests.python.test_golden_service::test_index_pipeline_matches_typescript[sample-data/index/legal-bot.sqlite]",
+      "outcome": "passed",
+      "seconds": 40
+    },
+    {
+      "test": "tests.python.test_golden_service::test_index_pipeline_matches_typescript[full-data/index/full-corpus-index.sqlite]",
+      "outcome": "passed",
+      "seconds": 258.5
+    },
+    {
+      "test": "tests.python.test_golden_retrieval::test_matches_typescript[ftsAnd]",
+      "outcome": "passed",
+      "seconds": 0.3
+    },
+    {
+      "test": "tests.python.test_golden_retrieval::test_matches_typescript[ftsOr]",
+      "outcome": "passed",
+      "seconds": 0.2
+    },
+    {
+      "test": "tests.python.test_golden_retrieval::test_matches_typescript[legalCategory]",
+      "outcome": "passed",
+      "seconds": 3.2
+    },
+    {
+      "test": "tests.python.test_golden_retrieval::test_matches_typescript[legalCategories]",
+      "outcome": "passed",
+      "seconds": 3.8
+    },
+    {
+      "test": "tests.python.test_golden_retrieval::test_matches_typescript[instrumentNames]",
+      "outcome": "passed",
+      "seconds": 0.1
+    },
+    {
+      "test": "tests.python.test_golden_retrieval::test_matches_typescript[instrumentNamesParentheses]",
+      "outcome": "passed",
+      "seconds": 0.1
+    },
+    {
+      "test": "tests.python.test_golden_retrieval::test_matches_typescript[definedTermAsked]",
+      "outcome": "passed",
+      "seconds": 0.3
+    },
+    {
+      "test": "tests.python.test_golden_retrieval::test_matches_typescript[extractSection]",
+      "outcome": "passed",
+      "seconds": 0
+    },
+    {
+      "test": "tests.python.test_golden_retrieval::test_matches_typescript[textQuality]",
+      "outcome": "passed",
+      "seconds": 0.6
+    },
+    {
+      "test": "tests.python.test_golden_retrieval::test_heading_match",
+      "outcome": "passed",
+      "seconds": 0.1
+    },
+    {
+      "test": "tests.python.test_golden_retrieval::test_families_sample",
+      "outcome": "passed",
+      "seconds": 0
+    },
+    {
+      "test": "tests.python.test_golden_retrieval::test_families_full_index",
+      "outcome": "passed",
+      "seconds": 2.5
+    },
+    {
+      "test": "tests.python.test_golden_verifier_text::test_matches_typescript[contentTokens]",
+      "outcome": "passed",
+      "seconds": 0.2
+    },
+    {
+      "test": "tests.python.test_golden_verifier_text::test_matches_typescript[extractNumbers]",
+      "outcome": "passed",
+      "seconds": 2.3
+    },
+    {
+      "test": "tests.python.test_golden_verifier_text::test_matches_typescript[isNegated]",
+      "outcome": "passed",
+      "seconds": 0.4
+    },
+    {
+      "test": "tests.python.test_golden_verifier_text::test_matches_typescript[modality]",
+      "outcome": "passed",
+      "seconds": 0.5
+    },
+    {
+      "test": "tests.python.test_golden_verifier_text::test_matches_typescript[extractCitedSections]",
+      "outcome": "passed",
+      "seconds": 0
+    },
+    {
+      "test": "tests.python.test_golden_verifier_text::test_matches_typescript[extractQuotations]",
+      "outcome": "passed",
+      "seconds": 0
+    },
+    {
+      "test": "tests.python.test_golden_verifier_text::test_matches_typescript[clauses]",
+      "outcome": "passed",
+      "seconds": 0.2
+    },
+    {
+      "test": "tests.python.test_golden_verifier_text::test_matches_typescript[cleanStatuteText]",
+      "outcome": "passed",
+      "seconds": 0.1
+    },
+    {
+      "test": "tests.python.test_golden_verifier_text::test_matches_typescript[claims]",
+      "outcome": "passed",
+      "seconds": 3.6
+    },
+    {
+      "test": "tests.python.test_golden_verifier_text::test_pairs_match_typescript",
+      "outcome": "passed",
+      "seconds": 5.8
+    }
+  ]
+}

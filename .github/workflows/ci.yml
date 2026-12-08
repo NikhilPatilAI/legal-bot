@@ -11,25 +11,25 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: astral-sh/setup-uv@v6
         with:
-          node-version: 22.18.0
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm test
+          version: 0.12.4
+          enable-cache: true
+      - run: uv sync --frozen --python 3.13
+      - run: uv run ruff check legal_bot scripts tests/python
+      - run: uv run ruff format --check legal_bot scripts tests/python
+      - run: uv run mypy legal_bot scripts tests/python
+      - run: uv run pytest tests/python -q
       # End-to-end smoke: build the index from the bundled PDFs, then run the
       # free (no-model) evaluations. Fails if any sample PDF cannot be indexed.
-      - run: pnpm ingest
-      - run: pnpm eval -- --corpus-mode index --dataset data/eval/sample-corpus.eval.json --split all
-      - run: pnpm eval -- --split all
-      - run: pnpm build
+      - run: uv run legal-bot ingest
+      - run: >-
+          uv run python scripts/evaluate_legal_pipeline.py --corpus-mode index
+          --dataset data/eval/sample-corpus.eval.json --split all --out reports/ci-sample-corpus.json
+      - run: uv run python scripts/evaluate_legal_pipeline.py --split all --out reports/ci-companies-act.json
 
   docker:
     runs-on: ubuntu-latest
@@ -41,7 +41,18 @@ jobs:
       - name: Container answers a question
         run: |
           docker run -d --name bot -p 3000:3000 -e PUBLIC_DEMO=true legal-bot:ci
-          for i in $(seq 1 30); do curl -fs http://127.0.0.1:3000/ready && break; sleep 1; done
+          ready=false
+          for i in $(seq 1 60); do
+            if curl -fs http://127.0.0.1:3000/ready; then ready=true; break; fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            echo "::error::Container was not ready after 60 s"
+            docker ps -a --filter name=bot
+            docker logs bot
+            exit 1
+          fi
           curl -fs -X POST http://127.0.0.1:3000/v1/ask -H 'content-type: application/json' \
-            -d '{"question":"How many designated partners must an LLP have?"}' | grep -q "designated partners"
+            -d '{"question":"How many designated partners must an LLP have?"}' | tee answer.json | grep -q "designated partners" \
+            || { echo "::error::Answer did not mention designated partners"; head -c 2000 answer.json; docker logs bot; exit 1; }
           docker rm -f bot

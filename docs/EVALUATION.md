@@ -2,11 +2,21 @@
 
 The goal is to measure the whole answer pipeline honestly, not a demo. Every number below comes from a file in [`docs/results/`](results). From December 2026 every saved result is refused unless the code is committed, and records the git revision, the dataset sha256 and the index sha256.
 
+## Implementation: TypeScript results, Python code
+
+The results on this page were measured with the first implementation, written in TypeScript, at the revisions each result file records. The code is now Python. The TypeScript code is in the git history; `src/` is the same at commit `f3db331` as on `main`.
+
+**Parity.** The Python code is tested for equal output against outputs recorded from the TypeScript code; wall-clock fields (latency, timestamps) are excluded. The record is [`python-port-parity.json`](results/python-port-parity.json): 30 of 30 golden tests pass, run from commit `4b7fdea`. They cover 1,720 searches (215 questions × 4 router configurations × 2 result limits) and 400 full answers on the sample index, the same on the private full index, 222 answers in Companies Act sections mode, the claim verifier benchmark, both no-model evaluation reports (64 and 25 cases), version families for all 5,082 full-index documents, and 5,780 recorded outputs of the text functions (tokens, numbers, negation, modality, routing).
+
+**PDF extraction is the one known difference.** pdf.js was replaced by pypdf, which splits some pages' text differently. With the same Python code, the sample evaluation (4 bundled Acts, 14 answerable questions + 11 refusals) gives different results on an index rebuilt with pypdf than on the index built from pdf.js text: the right document is cited for 13 of 14 questions instead of 14 of 14, one answer is withheld (none before), refusals stay 11 of 11, and 9 of 25 cases change, most only in answer wording ([`sample-index-pdfjs-text-python.json`](results/sample-index-pdfjs-text-python.json), [`sample-index-pypdf-text-python.json`](results/sample-index-pypdf-text-python.json)). So the parity test for the sample index rebuilds it from recorded pdf.js page text. The private full-corpus index behind every full-corpus result was built from pdf.js text; an index rebuilt with pypdf would have to be measured again.
+
+**Latency** was not measured again in Python. The search and answer latencies below come from the TypeScript code.
+
 ## Protocol
 
 **End-to-end.** Each case runs through the real `LegalRagService.query`: scope checks, retrieval, composition, verification and abstention. The composer never sees the expected facts.
 
-**Random sampling, not hand-picking.** Sets are built from a **seeded random sample of provisions** in the 5,082-PDF corpus (`scripts/sample-provisions.ts`). Sentences are excluded only by fixed rules written before the questions:
+**Random sampling, not hand-picking.** Sets are built from a **seeded random sample of provisions** in the 5,082-PDF corpus (`scripts/sample_provisions.py`). Sentences are excluded only by fixed rules written before the questions:
 
 | Rule | Excluded when the sampled sentence …                                                                   |
 | ---- | ------------------------------------------------------------------------------------------------------ |
@@ -15,7 +25,7 @@ The goal is to measure the whole answer pipeline honestly, not a demo. Every num
 | E3   | cannot stand alone as a question (table or form fragment, "abovementioned")                            |
 | E4   | duplicates a provision already selected                                                                |
 
-Each expected fact must occur **verbatim** in the sampled page (`scripts/build-heldout-3.ts` fails otherwise). Accepted documents are computed mechanically: every version of the same instrument whose text contains all the facts (`src/rag/evaluation/accepted-documents.ts`). The samples reproduce byte for byte from their seeds.
+Each expected fact must occur **verbatim** in the sampled page (`scripts/build_heldout_set.py` fails otherwise). Accepted documents are computed mechanically: every version of the same instrument whose text contains all the facts (`legal_bot/evaluation/accepted_documents.py`). The samples reproduce byte for byte from their seeds.
 
 **Sets.**
 
@@ -62,7 +72,7 @@ Files: [`heldout-5-main-azure.json`](results/heldout-5-main-azure.json), [`heldo
 
 ## 2. Claim verifier
 
-`pnpm eval:verifier -- --partitions dev,test,unseen`. Real statute sentences are perturbed into false claims. Verbatim sentences, correctly cited sentences and AI-drafted paraphrases are the true claims. **Unseen laws** (LLP Act, Trade Marks Act, FEMA, CGST Act) were never used for tuning; their items are frozen by hash before each round.
+`uv run python scripts/evaluate_claim_verifier.py --partitions dev,test,unseen`. Real statute sentences are perturbed into false claims. Verbatim sentences, correctly cited sentences and AI-drafted paraphrases are the true claims. **Unseen laws** (LLP Act, Trade Marks Act, FEMA, CGST Act) were never used for tuning; their items are frozen by hash before each round.
 
 Original kinds: negation flipped, a number changed, "shall" → "may", a wrong or invented section, "without exception" against a proviso. **Swap kinds (added 2026-12-04):** one legal term swapped for its counterpart while negation, numbers, modality and citations stay intact: entity (private company → public company), actor (Board of Directors → auditor), condition (before → after), scope (listed → unlisted). A swap is used only if the new term is absent from the source passage.
 
@@ -104,7 +114,7 @@ A0 + B was chosen (fully correct, then refusals). Router A added nothing. The ne
 
 Negative results kept: reading instrument names with parentheses for ranking (not just scope) changed 5 dev-3 answers and lost 2 (16 → 14 of 31). Router B's threshold rests on 3 dev examples. A learned router (C) was not built.
 
-**Scorer: version families.** The accepted-documents rule split one instrument into many families (the CGST Rules had 8: date prefixes, "Part A", "as amended" in file names). `src/rag/retrieval/version-family.ts` groups them and keeps forms (Part B), state GST Rules and same-name Acts of other years apart. Over all 5,082 documents it merges 11 families and splits none. Held-out-5 and dev-4 were built with it.
+**Scorer: version families.** The accepted-documents rule split one instrument into many families (the CGST Rules had 8: date prefixes, "Part A", "as amended" in file names). `legal_bot/retrieval/version_family.py` groups them and keeps forms (Part B), state GST Rules and same-name Acts of other years apart. Over all 5,082 documents it merges 11 families and splits none. Held-out-5 and dev-4 were built with it.
 
 ## 4. Phase 2: rerankers (dev only, negative)
 
@@ -175,11 +185,12 @@ December 2026: ₹30.88 for embeddings (Phase 2), ₹9.68 for the dev Azure runs
 ## Reproduce
 
 ```bash
-pnpm install && pnpm ingest
-pnpm eval:verifier -- --partitions dev,test,unseen
-pnpm eval -- --split all
-pnpm eval -- --corpus-mode index --dataset data/eval/sample-corpus.eval.json --split all
-pnpm exec tsx scripts/summarize-runs.ts -- --report docs/results/heldout-5-branch-azure.json
+uv sync && uv run legal-bot ingest
+uv run python scripts/evaluate_claim_verifier.py --partitions dev,test,unseen
+uv run python scripts/evaluate_legal_pipeline.py --split all
+uv run python scripts/evaluate_legal_pipeline.py --corpus-mode index --dataset data/eval/sample-corpus.eval.json --split all
+uv run python scripts/summarize_runs.py --report docs/results/heldout-5-branch-azure.json
+uv run python scripts/record_parity.py --out docs/results/python-port-parity.json
 ```
 
-The full-corpus runs need the private 5,082-PDF index (`--index <path> --index-built-at <iso>`); Azure runs add `--composer azure` with `AZURE_OPENAI_*` set. Each result file records its exact settings.
+The full-corpus runs need the private 5,082-PDF index (`--index <path> --index-built-at <iso>`); Azure runs add `--composer azure` with `AZURE_OPENAI_*` set. Each result file records its exact settings. A fresh `legal-bot ingest` builds the sample index with pypdf, so the sample evaluation gives the pypdf numbers above, not the pdf.js ones.

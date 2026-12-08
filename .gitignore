@@ -13,3 +13,9 @@ reports/
 PROGRESS.md
 data/models/
 data/cache/
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/

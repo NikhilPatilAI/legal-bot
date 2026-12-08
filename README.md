@@ -3,7 +3,7 @@
 **Retrieval-augmented question answering over Indian statutes. Every answer is built only from official legal texts, cites the exact document and page, and is checked claim by claim before it is shown. If the check fails, the answer is withheld instead of guessed.**
 
 ![CI](https://github.com/NikhilPatilAI/legal-bot/actions/workflows/ci.yml/badge.svg)
-TypeScript · Node 22 · Fastify · SQLite FTS5 (BM25) · pdf.js · Azure OpenAI · Docker · Vitest
+Python 3.13 · FastAPI · SQLite FTS5 (BM25) · pypdf · Azure OpenAI · Docker · pytest · uv
 
 ---
 
@@ -20,7 +20,7 @@ General chatbots answer legal questions fluently, but they invent section number
 ## What it looks like
 
 ```text
-$ pnpm ask "How many designated partners must a limited liability partnership have?"
+$ uv run legal-bot ask "How many designated partners must a limited liability partnership have?"
 
 ## Summary
 - Designated partners.— (1) Every limited liability partnership shall have at least two
@@ -38,7 +38,7 @@ $ pnpm ask "How many designated partners must a limited liability partnership ha
 Output of the free extract composer (no language model), which quotes the retrieved text; with `COMPOSER=azure_openai` the same evidence is written up as a short answer and verified the same way.
 
 ```text
-$ pnpm ask "How do I get a passport?"
+$ uv run legal-bot ask "How do I get a passport?"
 [declined] The available official evidence is insufficient to answer this question.
 ```
 
@@ -46,9 +46,9 @@ $ pnpm ask "How do I get a passport?"
 
 ```mermaid
 flowchart LR
-  subgraph Ingestion [pnpm ingest]
+  subgraph Ingestion [legal-bot ingest]
     M[manifest.json<br/>official URLs] --> H[SHA-256<br/>content-addressed id]
-    P[PDFs] --> H --> X[pdf.js text<br/>extraction] --> C[page chunks] --> I[(SQLite FTS5<br/>BM25 index)]
+    P[PDFs] --> H --> X[pypdf text<br/>extraction] --> C[page chunks] --> I[(SQLite FTS5<br/>BM25 index)]
   end
   subgraph Answering [POST /v1/ask]
     Q[question] --> S{scope guard<br/>legal area?}
@@ -70,6 +70,8 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Results
 
 Every number comes from a file in [`docs/results/`](docs/results); the method and the full tables are in [docs/EVALUATION.md](docs/EVALUATION.md). Test sets are **seeded random samples** of provisions from the 5,082-PDF corpus, frozen before they are run. Expected facts are verbatim in the source; they are not lawyer-reviewed.
+
+These results were measured with the first implementation, written in TypeScript. The code is now Python, tested for equal output against outputs recorded from the TypeScript code (30 of 30 golden tests pass, covering 1,720 searches and 400 full answers on each index; [`python-port-parity.json`](docs/results/python-port-parity.json)). Two things were not carried over: latencies were not measured again in Python, and PDF text now comes from pypdf instead of pdf.js, which changed the bundled sample index (right document 14 → 13 of 14). Details: [docs/EVALUATION.md](docs/EVALUATION.md#implementation-typescript-results-python-code).
 
 **Held-out-5** (98 answerable questions + 15 out-of-scope, frozen 2026-12-05, each system run once, Azure OpenAI):
 
@@ -95,20 +97,20 @@ Limitations are part of the result. Samples are small, so intervals are wide. Th
 
 ## Quick start
 
-Requirements: Node.js 22.13+ and pnpm (`corepack enable`).
+Requirements: Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-pnpm install
-pnpm ingest          # builds data/index/legal-bot.sqlite from the 4 bundled official Acts (~3 s)
-pnpm dev             # http://127.0.0.1:3000
+uv sync
+uv run legal-bot ingest   # builds data/index/legal-bot.sqlite from the 4 bundled official Acts
+uv run legal-bot serve    # http://127.0.0.1:3000
 ```
 
 Ask from the command line:
 
 ```bash
-pnpm ask "What is the maximum rate of central tax under the CGST Act?"
-pnpm ask "What does section 188 cover?" --retriever sections
-pnpm ask "Under Section 135, what must the Board do if the company fails to spend its CSR amount?" \
+uv run legal-bot ask "What is the maximum rate of central tax under the CGST Act?"
+uv run legal-bot ask "What does section 188 cover?" --retriever sections
+uv run legal-bot ask "Under Section 135, what must the Board do if the company fails to spend its CSR amount?" \
   --retriever sections --as-of 2021-06-01
 ```
 
@@ -123,7 +125,7 @@ docker compose up --build   # http://localhost:3000
 Put PDFs in a folder with a `manifest.json` listing each file's title, legal area and official source URL, then:
 
 ```bash
-pnpm ingest -- --manifest path/to/manifest.json --index data/index/legal-bot.sqlite
+uv run legal-bot ingest --manifest path/to/manifest.json --index data/index/legal-bot.sqlite
 ```
 
 The project was developed against a private corpus of 5,082 official PDFs; see [docs/DATA.md](docs/DATA.md).
@@ -133,7 +135,7 @@ The project was developed against a private corpus of 5,082 official PDFs; see [
 ```bash
 az login
 COMPOSER=azure_openai AZURE_OPENAI_ENDPOINT=https://<resource>.openai.azure.com/ \
-AZURE_OPENAI_GENERATION_DEPLOYMENT=<deployment> pnpm dev
+AZURE_OPENAI_GENERATION_DEPLOYMENT=<deployment> uv run legal-bot serve
 ```
 
 Authentication uses Microsoft Entra ID (`DefaultAzureCredential`); no API key is stored.
@@ -157,31 +159,33 @@ Errors are RFC 9457 problem documents (`application/problem+json`) with a reques
 
 ## Production readiness
 
-- **Configuration** validated at start-up with zod; the process refuses to start when misconfigured (for example production without API keys).
-- **Security:** bearer API keys compared in constant time on their SHA-256 digests; per-route rate limits; Helmet headers with a strict content security policy; CORS allow-list; 16 KB body limit; the UI renders answers with `textContent` only.
+- **Configuration** validated at start-up with pydantic; the process refuses to start when misconfigured (for example production without API keys).
+- **Security:** bearer API keys compared in constant time on their SHA-256 digests; per-route rate limits; security headers with a strict content security policy; CORS allow-list; 16 KB body limit, received within 10 s; the UI renders answers with `textContent` only.
 - **Privacy:** request logs contain method, status and request id, never questions, answers or headers.
 - **Reliability:** answer deadline with cancellation when the client disconnects; `/health` and `/ready` probes; graceful shutdown on SIGTERM; model calls are not retried blindly.
-- **Supply chain:** pinned dependencies and lockfile; non-root, read-only container with a health check.
-- **CI:** typecheck, lint, format, 215 tests, index build from real PDFs, both free evaluations, and a Docker smoke test that asks a real question.
+- **Supply chain:** pinned dependencies and a `uv.lock` lockfile; non-root, read-only container with a health check.
+- **CI:** ruff (lint and format), mypy (strict), pytest (278 tests in 14 files; 7 need local-only files (the private index, recorded full-index outputs or model files) and skip in CI), index build from real PDFs, both free evaluations, and a Docker smoke test that asks a real question.
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Project structure
 
 ```text
-src/
-  server.ts, app.ts, config.ts       HTTP API, configuration
-  rag/rag-service.ts                 the answer pipeline (scope → retrieve → compose → verify)
-  rag/retrieval/                     index retriever, Companies Act section retriever, provision graph
-  rag/verification/claim-verifier.ts claim-level answer verification
-  rag/temporal/                      point-in-time answers from amendment history
-  rag/generation/azure-openai.ts     Azure OpenAI composer and Azure AI Search retriever
-  rag/ingestion/                     manifest, PDF extraction, chunking, index writer
-  rag/evaluation/                    evaluation harness and dataset schema
-scripts/   ingest, ask, evaluate pipeline, evaluate verifier
-web/       browser UI (no build step)
-data/      sample PDFs, Companies Act sections, amendment history, evaluation sets
-docs/      architecture, decisions, evaluation, data, deployment, results
+legal_bot/
+  server.py, app.py, config.py, cli.py  HTTP API, configuration, the legal-bot command
+  rag_service.py                        the answer pipeline (scope → retrieve → compose → verify)
+  retrieval/                            index retriever, Companies Act section retriever, provision graph
+  verification/claim_verifier.py        claim-level answer verification
+  temporal/                             point-in-time answers from amendment history
+  generation/azure_openai.py            Azure OpenAI composer and Azure AI Search retriever
+  ingestion/                            manifest, PDF extraction, chunking, index writer
+  evaluation/                           evaluation harness and dataset schema
+  jsregex.py                            JavaScript-compatible regular expressions (see DECISIONS.md, record 7)
+scripts/      evaluation, benchmarks and dataset builders
+tests/python/ unit tests and golden parity tests
+web/          browser UI (no build step)
+data/         sample PDFs, Companies Act sections, amendment history, evaluation sets
+docs/         architecture, decisions, evaluation, data, deployment, results
 ```
 
 ## Disclaimer

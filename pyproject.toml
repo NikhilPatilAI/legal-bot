@@ -1,0 +1,68 @@
+[project]
+name = "legal-bot"
+version = "2.0.0"
+description = "Retrieval-augmented question answering over Indian statutes, with claim-level answer verification and a frozen evaluation harness."
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "azure-identity==1.27.1",
+    "fastapi==0.165.2",
+    "httpx==0.29.0",
+    "numpy==2.5.5",
+    "openai==3.65.0",
+    "pydantic==2.14.4",
+    "pypdf==7.3.0",
+    "regex==2026.12.6",
+    "uvicorn==0.55.0",
+]
+
+[project.scripts]
+legal-bot = "legal_bot.cli:main"
+
+[project.optional-dependencies]
+rerank = [
+    "onnxruntime==1.32.0",
+    "tokenizers==0.23.3",
+]
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+    "types-regex==2026.12.6.20261207",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["legal_bot"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+# ruff format keeps code within the line length. The lines it leaves long are
+# regular expressions and word lists copied verbatim from the measured rules;
+# splitting them would risk changing what they match.
+ignore = ["E501", "SIM905"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["legal_bot"]
+
+[[tool.mypy.overrides]]
+# Optional "rerank" dependency without type information.
+module = ["onnxruntime", "tokenizers"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
