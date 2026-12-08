@@ -91,6 +91,24 @@ def test_rejects_oversized_bodies() -> None:
     assert response.status_code == 413
 
 
+def test_gives_up_on_a_request_body_that_stalls() -> None:
+    import asyncio
+
+    from starlette.requests import Request
+
+    from legal_bot.app import read_limited_body
+    from legal_bot.errors import AppError
+
+    async def stalled_receive() -> dict[str, Any]:
+        await asyncio.Event().wait()
+        return {}
+
+    scope = {'type': 'http', 'method': 'POST', 'headers': [(b'content-type', b'application/json')]}
+    with pytest.raises(AppError) as caught:
+        asyncio.run(read_limited_body(Request(scope, stalled_receive), timeout_s=0.05))
+    assert (caught.value.status_code, caught.value.code) == (408, 'request_timeout')
+
+
 def test_streams_progress_events() -> None:
     app, service = client()
     service.progress = True

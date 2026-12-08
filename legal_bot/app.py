@@ -38,6 +38,9 @@ from legal_bot.rag_service import ProgressReporter, RagProgressEvent, RagQueryRe
 from legal_bot.types import RagCorpusStatus, RagQueryInput
 
 BODY_LIMIT = 16_384
+# A question body is at most 16 KB; a client that takes longer than this to
+# send it is dropped rather than holding the connection open.
+BODY_READ_TIMEOUT_S = 10.0
 GENERAL_RATE_LIMIT_PER_MINUTE = 120
 REQUEST_ID = js_re(r'^[0-9a-f-]{36}$', 'iu')
 CONTENT_SECURITY_POLICY = (
@@ -246,17 +249,21 @@ def build_app(config: AppConfig, rag_service: LegalRagClient, web_root: str | Pa
     return app
 
 
-async def read_limited_body(request: Request) -> bytes:
+async def read_limited_body(request: Request, timeout_s: float = BODY_READ_TIMEOUT_S) -> bytes:
     declared = request.headers.get('content-length')
     if declared and declared.isdigit() and int(declared) > BODY_LIMIT:
         raise AppError(413, 'payload_too_large', 'The request body is too large')
     if 'application/json' not in request.headers.get('content-type', ''):
         raise AppError(415, 'unsupported_media_type', 'Send the question as application/json')
     body = b''
-    async for chunk in request.stream():
-        body += chunk
-        if len(body) > BODY_LIMIT:
-            raise AppError(413, 'payload_too_large', 'The request body is too large')
+    try:
+        async with asyncio.timeout(timeout_s):
+            async for chunk in request.stream():
+                body += chunk
+                if len(body) > BODY_LIMIT:
+                    raise AppError(413, 'payload_too_large', 'The request body is too large')
+    except TimeoutError as error:
+        raise AppError(408, 'request_timeout', 'The request body was not received in time') from error
     return body
 
 
