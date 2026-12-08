@@ -41,7 +41,18 @@ jobs:
       - name: Container answers a question
         run: |
           docker run -d --name bot -p 3000:3000 -e PUBLIC_DEMO=true legal-bot:ci
-          for i in $(seq 1 30); do curl -fs http://127.0.0.1:3000/ready && break; sleep 1; done
+          ready=false
+          for i in $(seq 1 60); do
+            if curl -fs http://127.0.0.1:3000/ready; then ready=true; break; fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            echo "::error::Container was not ready after 60 s"
+            docker ps -a --filter name=bot
+            docker logs bot
+            exit 1
+          fi
           curl -fs -X POST http://127.0.0.1:3000/v1/ask -H 'content-type: application/json' \
-            -d '{"question":"How many designated partners must an LLP have?"}' | grep -q "designated partners"
+            -d '{"question":"How many designated partners must an LLP have?"}' | tee answer.json | grep -q "designated partners" \
+            || { echo "::error::Answer did not mention designated partners"; head -c 2000 answer.json; docker logs bot; exit 1; }
           docker rm -f bot
