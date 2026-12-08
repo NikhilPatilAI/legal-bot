@@ -9,8 +9,10 @@ and never followed by a billable model call.
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import json
 import math
+import threading
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
@@ -113,6 +115,75 @@ DISCLAIMER = (
 MAX_ACTIVE_QUERIES = 4
 
 
+class _QuerySlot:
+    """One of the MAX_ACTIVE_QUERIES slots. It is held until the request is
+    over and every worker thread the request started has finished: a cancelled
+    request cannot stop a SQLite search that is already running."""
+
+    def __init__(self, release: Callable[[], None]) -> None:
+        self._lock = threading.Lock()
+        self._holders = 1
+        self._release = release
+
+    def hold(self) -> None:
+        with self._lock:
+            self._holders += 1
+
+    def drop(self) -> None:
+        with self._lock:
+            self._holders -= 1
+            free = self._holders == 0
+        if free:
+            self._release()
+
+
+class _WorkerShare:
+    """A worker call's hold on a slot. Exactly one side drops it: the thread
+    when it finishes, or the caller when the call was cancelled before the
+    thread started (the thread then never runs the work)."""
+
+    def __init__(self, slot: _QuerySlot) -> None:
+        self._slot = slot
+        self._lock = threading.Lock()
+        self._state: Literal['queued', 'running', 'abandoned'] = 'queued'
+        slot.hold()
+
+    def run[T](self, function: Callable[[], T]) -> T:
+        with self._lock:
+            if self._state == 'abandoned':
+                raise RuntimeError('Worker call was cancelled before it started')
+            self._state = 'running'
+        try:
+            return function()
+        finally:
+            self._slot.drop()
+
+    def abandon(self) -> None:
+        with self._lock:
+            queued = self._state == 'queued'
+            if queued:
+                self._state = 'abandoned'
+        if queued:
+            self._slot.drop()
+
+
+_current_slot: contextvars.ContextVar[_QuerySlot | None] = contextvars.ContextVar('query_slot', default=None)
+
+
+async def _in_worker[T](function: Callable[[], T]) -> T:
+    """Run blocking work in a worker thread, holding the request's slot until
+    the thread is done even if the request is cancelled first."""
+    slot = _current_slot.get()
+    if slot is None:
+        return await asyncio.to_thread(function)
+    share = _WorkerShare(slot)
+    try:
+        return await asyncio.to_thread(share.run, function)
+    except asyncio.CancelledError:
+        share.abandon()
+        raise
+
+
 def _timeout() -> AppError:
     return AppError(504, 'rag_timeout', 'The legal answer request timed out.')
 
@@ -133,6 +204,7 @@ class LegalRagService:
     # replaced by the sources alone. 0 disables it.
     minimum_confidence: float = 0
     _active_queries: int = field(default=0, init=False)
+    _slots_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if not isinstance(self.timeout_ms, int) or self.timeout_ms <= 0:
@@ -148,9 +220,12 @@ class LegalRagService:
     async def query(
         self, query: RagQueryInput, request_id: str, report_progress: ProgressReporter | None = None
     ) -> RagQueryResult:
-        if self._active_queries >= MAX_ACTIVE_QUERIES:
-            raise AppError(429, 'rag_busy', 'The legal answer service is busy. Try again later.')
-        self._active_queries += 1
+        with self._slots_lock:
+            if self._active_queries >= MAX_ACTIVE_QUERIES:
+                raise AppError(429, 'rag_busy', 'The legal answer service is busy. Try again later.')
+            self._active_queries += 1
+        slot = _QuerySlot(self._release_slot)
+        token = _current_slot.set(slot)
         started = time.perf_counter()
 
         def check_deadline() -> None:
@@ -163,6 +238,11 @@ class LegalRagService:
         except TimeoutError as error:
             raise _timeout() from error
         finally:
+            _current_slot.reset(token)
+            slot.drop()
+
+    def _release_slot(self) -> None:
+        with self._slots_lock:
             self._active_queries -= 1
 
     async def _query_within_deadline(
@@ -184,7 +264,7 @@ class LegalRagService:
         query = replace(query, question=question)
         progress = report_progress or (lambda event: None)
         progress(RagProgressEvent('checking_scope', 'Checking the question against the enabled legal corpus'))
-        limitations = (await asyncio.to_thread(self.retriever.status)).limitations
+        limitations = (await _in_worker(self.retriever.status)).limitations
         if lower(query.jurisdiction) != 'india' or query.legal_category not in ('all', 'corporate'):
             return self._abstention(
                 request_id, 'The requested jurisdiction or legal category is outside this test corpus.', limitations
@@ -220,7 +300,7 @@ class LegalRagService:
 
         progress(RagProgressEvent('retrieving_sources', 'Retrieving matching legal sources'))
         try:
-            evidence = await asyncio.to_thread(self.retriever.search, query)
+            evidence = await _in_worker(lambda: self.retriever.search(query))
         except asyncio.CancelledError:
             raise
         except Exception as error:

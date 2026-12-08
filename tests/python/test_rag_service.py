@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import dataclasses
+import threading
 import time
 from collections.abc import Callable, Sequence
 from typing import Any, Literal
@@ -12,7 +13,7 @@ from typing import Any, Literal
 import pytest
 
 from legal_bot.errors import AppError
-from legal_bot.rag_service import DeterministicExtractComposer, LegalRagService
+from legal_bot.rag_service import MAX_ACTIVE_QUERIES, DeterministicExtractComposer, LegalRagService
 from legal_bot.types import CategoryStatus, RagCorpusStatus, RagEvidence, RagQueryInput
 from legal_bot.verification.claim_verifier import DeterministicClaimVerifier
 
@@ -250,6 +251,55 @@ def test_cancels_generation_when_the_request_deadline_expires() -> None:
     assert error.code == 'rag_timeout'
     assert composer.calls == 1
     assert composer.cancelled
+
+
+class HeldSearch(StubRetriever):
+    """A search that runs until the test releases it, without holding the GIL."""
+
+    def __init__(self) -> None:
+        super().__init__([evidence('188')])
+        self.started = threading.Semaphore(0)
+        self.release = threading.Event()
+
+    def search(self, query: RagQueryInput) -> list[RagEvidence]:
+        self.started.release()
+        self.release.wait(5)
+        return self.results
+
+
+def test_keeps_the_busy_slot_until_an_abandoned_search_finishes() -> None:
+    """A timed-out request cannot stop a search already running in a worker
+    thread, so its slot is held until that search ends."""
+
+    async def scenario() -> tuple[list[str], str, str]:
+        retriever = HeldSearch()
+        service = LegalRagService(retriever, StubComposer('unused'), 300)
+        query = RagQueryInput(question='Explain Section 188', legal_category='corporate', result_limit=5)
+
+        async def code_of() -> str:
+            try:
+                await service.query(query, 'request-test')
+            except AppError as error:
+                return error.code
+            return 'answered'
+
+        abandoned = asyncio.gather(*(code_of() for _ in range(MAX_ACTIVE_QUERIES)))
+        for _ in range(MAX_ACTIVE_QUERIES):
+            assert await asyncio.to_thread(retriever.started.acquire, True, 5)
+        timed_out = await abandoned
+        while_searching = await code_of()
+        retriever.release.set()
+        for _ in range(100):
+            if service._active_queries == 0:
+                break
+            await asyncio.sleep(0.02)
+        after = await code_of()
+        return timed_out, while_searching, after
+
+    timed_out, while_searching, after = asyncio.run(scenario())
+    assert timed_out == ['rag_timeout'] * MAX_ACTIVE_QUERIES
+    assert while_searching == 'rag_busy'
+    assert after != 'rag_busy'
 
 
 def test_rejects_oversized_input_and_evidence_before_generation() -> None:
