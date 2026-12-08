@@ -60,7 +60,7 @@ One short record per key decision. Each gives the context, the options, the deci
 
 **Decision.** Keep SQLite (one file, no service). Rank inside FTS5 first and join only the best, deepening until the result is exact. The service checks the clock after each blocking step.
 
-**Consequences.** Same results, p50 2.8 s → 0.6 s on dev-3 (TypeScript). In the Python version search runs in a worker thread, so the deadline fires while SQLite is busy; the abandoned statement still uses CPU until it ends.
+**Consequences.** Same results, p50 2.8 s → 0.6 s on dev-3 (TypeScript). In the Python version search runs in a worker thread, so the deadline fires while SQLite is busy; the abandoned statement still uses CPU until it ends, and its request keeps one of the 4 answer slots until then.
 
 ## 7. Python, after a first version in TypeScript
 

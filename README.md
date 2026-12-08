@@ -160,11 +160,11 @@ Errors are RFC 9457 problem documents (`application/problem+json`) with a reques
 ## Production readiness
 
 - **Configuration** validated at start-up with pydantic; the process refuses to start when misconfigured (for example production without API keys).
-- **Security:** bearer API keys compared in constant time on their SHA-256 digests; per-route rate limits; security headers with a strict content security policy; CORS allow-list; 16 KB body limit; the UI renders answers with `textContent` only.
+- **Security:** bearer API keys compared in constant time on their SHA-256 digests; per-route rate limits; security headers with a strict content security policy; CORS allow-list; 16 KB body limit, received within 10 s; the UI renders answers with `textContent` only.
 - **Privacy:** request logs contain method, status and request id, never questions, answers or headers.
 - **Reliability:** answer deadline with cancellation when the client disconnects; `/health` and `/ready` probes; graceful shutdown on SIGTERM; model calls are not retried blindly.
 - **Supply chain:** pinned dependencies and a `uv.lock` lockfile; non-root, read-only container with a health check.
-- **CI:** ruff (lint and format), mypy (strict), pytest (276 tests in 14 files; 7 need local-only files (the private index, recorded full-index outputs or model files) and skip in CI), index build from real PDFs, both free evaluations, and a Docker smoke test that asks a real question.
+- **CI:** ruff (lint and format), mypy (strict), pytest (278 tests in 14 files; 7 need local-only files (the private index, recorded full-index outputs or model files) and skip in CI), index build from real PDFs, both free evaluations, and a Docker smoke test that asks a real question.
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
