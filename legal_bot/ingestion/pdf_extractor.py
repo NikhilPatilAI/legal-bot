@@ -4,10 +4,13 @@ Scanned PDFs (too few pages with text) are marked "ocr_required"; OCR itself
 is not done here.
 
 The indexes used for the published results were built by the earlier
-TypeScript implementation with pdf.js. On the bundled sample PDFs, pypdf's
-page text has a median word-sequence similarity of 99.6% to pdf.js's (351
-pages; 127 identical), so an index rebuilt from the same PDFs can rank a few
-pages differently.
+TypeScript implementation with pdf.js. Plain pypdf output glues raised
+footnote markers to the next word ("date1", "2[section", "]119in"), which
+pdf.js kept apart. page_text() adds a space wherever the baseline shifts
+inside a line, and nothing else. On the bundled sample PDFs (353 pages) this
+cut glued tokens from 140 to 5 (pdf.js text: 5) and raised the median
+word-sequence similarity to pdf.js from 0.9970 to 1.0000; no page moved
+further from pdf.js (docs/results/pdf-text-baseline-spacing.json).
 """
 
 from __future__ import annotations
@@ -15,10 +18,11 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import io
+import math
 from pathlib import Path
 from typing import Literal
 
-from pypdf import PdfReader
+from pypdf import PageObject, PdfReader
 
 from legal_bot.ingestion.document_extractor import ExtractedDocument, ExtractedPage
 from legal_bot.jsregex import js_re, nfkc
@@ -66,7 +70,7 @@ class LocalPdfExtractor:
         pages: list[ExtractedPage] = []
         total = 0
         for number, page in enumerate(reader.pages, start=1):
-            text = normalize_extracted_text(page.extract_text())
+            text = normalize_extracted_text(page_text(page))
             if len(text) > self.max_text_characters - total:
                 raise ValueError('PDF text exceeds the configured character limit')
             total += len(text)
@@ -101,6 +105,49 @@ class LocalPdfExtractor:
             pages=pages,
             warnings=warnings,
         )
+
+
+# A run whose baseline differs from the previous run on the same line by at
+# least MIN_BASELINE_SHIFT points, and by less than this share of the larger
+# font size, is a superscript or subscript; a bigger jump is a new line.
+MIN_BASELINE_SHIFT = 1.0
+MAX_BASELINE_SHIFT_RATIO = 0.8
+
+
+def page_text(page: PageObject) -> str:
+    """pypdf's page text, plus a space where a raised or lowered run (a
+    footnote marker) meets the text beside it without whitespace. Small
+    capitals share the baseline, so they stay joined."""
+    pieces: list[str] = []
+    previous: tuple[float, float] | None = None  # baseline y and font size of the last run on this line
+
+    def visit(text: str, cm: list[float], tm: list[float], _font: object, font_size: float) -> None:
+        nonlocal previous
+        if not text:
+            return
+        x = tm[4] * cm[0] + tm[5] * cm[2] + cm[4]
+        y = tm[4] * cm[1] + tm[5] * cm[3] + cm[5]
+        size = (font_size or 0.0) * math.hypot(tm[2], tm[3]) * math.hypot(cm[2], cm[3])
+        positioned = not (x == 0 and y == 0 and not text.strip())
+        if (
+            previous is not None
+            and positioned
+            and pieces
+            and not pieces[-1][-1:].isspace()
+            and not text[:1].isspace()
+            and MIN_BASELINE_SHIFT <= abs(y - previous[0]) < MAX_BASELINE_SHIFT_RATIO * max(size, previous[1])
+        ):
+            pieces.append(' ')
+        pieces.append(text)
+        if '\n' in text:
+            previous = None
+        elif positioned:
+            previous = (y, size)
+
+    raw = page.extract_text(visitor_text=visit)
+    spaced = ''.join(pieces)
+    # Only spaces may differ; if pypdf ever passes the visitor other text, keep its own output.
+    return spaced if spaced.replace(' ', '') == raw.replace(' ', '') else raw
 
 
 def normalize_extracted_text(value: str) -> str:
