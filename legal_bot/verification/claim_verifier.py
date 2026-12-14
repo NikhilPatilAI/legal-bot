@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Literal, Protocol
 
 from legal_bot.jsregex import js_number, js_re, js_round, lower, matches, nfkc, round3
@@ -938,7 +939,19 @@ def _scale(digits: str, scale: str) -> str:
     return js_number(js_round(float(digits.replace(',', '')) * multiplier))
 
 
+# The verifier extracts numbers from the same evidence passages for every
+# claim. The result depends only on the text, so it is cached. Python's regex
+# engine is slower than V8's, and without the cache this repeated work was
+# most of the Python version's extra answer time.
+NUMBER_CACHE_SIZE = 2_048
+
+
 def extract_numbers(text: str) -> list[str]:
+    return list(_extract_numbers(text))
+
+
+@lru_cache(maxsize=NUMBER_CACHE_SIZE)
+def _extract_numbers(text: str) -> tuple[str, ...]:
     cleaned = lower(nfkc(text))
     for pattern, replacement in (
         (r'\b(?:sub-?)?sections?\s+\d{1,3}[a-z]{0,3}(?:\s*\([0-9a-z]+\))*', ' '),
@@ -1009,7 +1022,7 @@ def extract_numbers(text: str) -> list[str]:
         else:
             flush()
     flush()
-    return list(found)
+    return tuple(found)
 
 
 MATCH_STOP_WORDS = frozenset(
