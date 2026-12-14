@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-12-14T06:54:37.482Z",
+  "evidenceClass": "local latency comparison, Python vs TypeScript, deterministic extract composer, no model calls",
+  "codeRevision": "d4d26791ff4f7f86c8d2926c6bfef7896960c82d",
+  "workingTreeDirty": false,
+  "typescriptRevision": "bd8b60c95548170951172e53d9bb5814e14f5e06",
+  "config": {
+    "rounds": 3,
+    "order": "alternating; round 1 TypeScript first, round 2 Python first, and so on",
+    "composer": "deterministic_extract",
+    "verification": "deterministic",
+    "split": "all",
+    "resultLimit": 6,
+    "answerTimeoutMs": 60000,
+    "timedRegion": "one service.query call per case, timed inside each implementation"
+  },
+  "environment": {
+    "python": "3.13.12",
+    "node": "v22.23.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+    "cpuCount": 8
+  },
+  "index": {
+    "path": "data/index/full-corpus-index.sqlite",
+    "sha256": "016674a6296e700fc682d2004ccdf0efd880f8da922e59277e7a9cf72c450895",
+    "builtAt": "2026-09-02T11:52:00.000Z"
+  },
+  "datasets": [
+    {
+      "path": "data/eval/full-corpus-dev-3.eval.json",
+      "sha256": "db1b8343969e784831cd90bac22d4a2ffebbce688a14805be1399804140f490c"
+    },
+    {
+      "path": "data/eval/full-corpus-dev-4.eval.json",
+      "sha256": "593ec51974d10b5aee471df26b630bebcb1ee7c7e3340719397850d08f801867"
+    }
+  ],
+  "runOrder": [
+    "round 1: typescript full-corpus-dev-3.eval.json",
+    "round 1: typescript full-corpus-dev-4.eval.json",
+    "round 1: python full-corpus-dev-3.eval.json",
+    "round 1: python full-corpus-dev-4.eval.json",
+    "round 2: python full-corpus-dev-3.eval.json",
+    "round 2: python full-corpus-dev-4.eval.json",
+    "round 2: typescript full-corpus-dev-3.eval.json",
+    "round 2: typescript full-corpus-dev-4.eval.json",
+    "round 3: typescript full-corpus-dev-3.eval.json",
+    "round 3: typescript full-corpus-dev-4.eval.json",
+    "round 3: python full-corpus-dev-3.eval.json",
+    "round 3: python full-corpus-dev-4.eval.json"
+  ],
+  "distinctCases": 151,
+  "casesWithIdenticalAnswerAndCitationsInEveryRun": 151,
+  "latencyMs": {
+    "typescript": {
+      "cases": 453,
+      "p50": 401.7,
+      "p95": 1233.5,
+      "max": 5093,
+      "mean": 505.2
+    },
+    "python": {
+      "cases": 453,
+      "p50": 667.6,
+      "p95": 1600.1,
+      "max": 2573.3,
+      "mean": 726.1
+    }
+  },
+  "latencyMsByDataset": {
+    "full-corpus-dev-3.eval.json": {
+      "typescript": {
+        "cases": 123,
+        "p50": 547.4,
+        "p95": 1510.1,
+        "max": 5093,
+        "mean": 698.6
+      },
+      "python": {
+        "cases": 123,
+        "p50": 689.5,
+        "p95": 1466.5,
+        "max": 1846.8,
+        "mean": 737.8
+      }
+    },
+    "full-corpus-dev-4.eval.json": {
+      "typescript": {
+        "cases": 330,
+        "p50": 363.7,
+        "p95": 1163.1,
+        "max": 1832.4,
+        "mean": 433
+      },
+      "python": {
+        "cases": 330,
+        "p50": 652.1,
+        "p95": 1692.7,
+        "max": 2573.3,
+        "mean": 721.7
+      }
+    }
+  },
+  "indexWarmUpMs": {
+    "typescript": {
+      "cases": 6,
+      "p50": 1804,
+      "p95": 4953,
+      "max": 4953,
+      "mean": 2308.5
+    },
+    "python": {
+      "cases": 6,
+      "p50": 1796,
+      "p95": 6930,
+      "max": 6930,
+      "mean": 2610.8
+    }
+  },
+  "perCaseRatioPythonOverTypescript": {
+    "cases": 151,
+    "median": 1.62,
+    "p10": 1.3,
+    "p90": 2.8,
+    "casesWherePythonFaster": 0
+  }
+}
