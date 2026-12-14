@@ -71,7 +71,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Every number comes from a file in [`docs/results/`](docs/results); the method and the full tables are in [docs/EVALUATION.md](docs/EVALUATION.md). Test sets are **seeded random samples** of provisions from the 5,082-PDF corpus, frozen before they are run. Expected facts are verbatim in the source; they are not lawyer-reviewed.
 
-These results were measured with the first implementation, written in TypeScript. The code is now Python, tested for equal output against outputs recorded from the TypeScript code (30 of 30 golden tests pass, covering 1,720 searches and 400 full answers on each index; [`python-port-parity.json`](docs/results/python-port-parity.json)). Two things were not carried over: latencies were not measured again in Python, and PDF text now comes from pypdf instead of pdf.js, which changed the bundled sample index (right document 14 → 13 of 14). Details: [docs/EVALUATION.md](docs/EVALUATION.md#implementation-typescript-results-python-code).
+These results were measured with the first implementation, written in TypeScript. The code is now Python, tested for equal output against outputs recorded from the TypeScript code (30 of 30 golden tests pass, covering 1,720 searches and 400 full answers on each index; [`python-port-parity.json`](docs/results/python-port-parity.json)). Two things were not carried over: latencies were not measured again in Python, and PDF text now comes from pypdf instead of pdf.js. Plain pypdf output lowered the bundled sample index from 14 to 13 of 14 right documents; after a fix that separates footnote markers from the next word, the sample evaluation's accuracy metrics equal the pdf.js ones again (right document 14 of 14, 0 answers withheld, refusals 11 of 11). Details: [docs/EVALUATION.md](docs/EVALUATION.md#implementation-typescript-results-python-code).
 
 **Held-out-5** (98 answerable questions + 15 out-of-scope, frozen 2026-12-05, each system run once, Azure OpenAI):
 
@@ -164,7 +164,7 @@ Errors are RFC 9457 problem documents (`application/problem+json`) with a reques
 - **Privacy:** request logs contain method, status and request id, never questions, answers or headers.
 - **Reliability:** answer deadline with cancellation when the client disconnects; `/health` and `/ready` probes; graceful shutdown on SIGTERM; model calls are not retried blindly.
 - **Supply chain:** pinned dependencies and a `uv.lock` lockfile; non-root, read-only container with a health check.
-- **CI:** ruff (lint and format), mypy (strict), pytest (278 tests in 14 files; 7 need local-only files (the private index, recorded full-index outputs or model files) and skip in CI), index build from real PDFs, both free evaluations, and a Docker smoke test that asks a real question.
+- **CI:** ruff (lint and format), mypy (strict), pytest (280 tests in 14 files; 7 need local-only files (the private index, recorded full-index outputs or model files) and skip in CI), index build from real PDFs, both free evaluations, and a Docker smoke test that asks a real question.
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 

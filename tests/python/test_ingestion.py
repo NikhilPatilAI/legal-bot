@@ -20,14 +20,14 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
-from pypdf import PdfWriter
+from pypdf import PdfReader, PdfWriter
 
 from legal_bot.ingestion.document_extractor import ExtractedDocument
 from legal_bot.ingestion.ingest import ingest
 from legal_bot.ingestion.legal_section_chunker import LegalChunk, create_legal_chunks
 from legal_bot.ingestion.manifest import Manifest, is_official_legal_url
 from legal_bot.ingestion.page_chunker import SourceDocument, create_page_chunks, split_text
-from legal_bot.ingestion.pdf_extractor import LocalPdfExtractor, normalize_extracted_text
+from legal_bot.ingestion.pdf_extractor import LocalPdfExtractor, normalize_extracted_text, page_text
 from legal_bot.ingestion.source_manifest import create_document_id, parse_source_manifest
 from legal_bot.rag_service import DeterministicExtractComposer, LegalRagService
 from legal_bot.retrieval.corpus_index_retriever import CorpusIndexRetriever
@@ -90,6 +90,21 @@ def test_extracts_page_scoped_embedded_text_from_an_official_pdf() -> None:
     assert result.page_count == len(result.pages) > 20
     assert [page.page_number for page in result.pages] == list(range(1, result.page_count + 1))
     assert any('designated partners' in page.text for page in result.pages)
+
+
+def test_separates_raised_footnote_markers_but_keeps_small_capitals_joined() -> None:
+    # Page 5 of the LLP Act: footnote markers sit 4 pt above the baseline at 6.96 pt.
+    page = PdfReader(SAMPLE_PDF).pages[4]
+    plain = normalize_extracted_text(page.extract_text())
+    spaced = normalize_extracted_text(page_text(page))
+    assert 'such date1' in plain and '2[section' in plain
+    assert 'such date 1' in spaced and '2 [section' in spaced
+    assert 'PRELIMINARY' in spaced and 'P RELIMINARY' not in spaced
+
+
+def test_baseline_spacing_only_adds_spaces() -> None:
+    for page in PdfReader(SAMPLE_PDF).pages:
+        assert page_text(page).replace(' ', '') == page.extract_text().replace(' ', '')
 
 
 def test_bounds_cumulative_extracted_text() -> None:
