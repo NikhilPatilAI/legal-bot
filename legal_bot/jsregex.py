@@ -123,6 +123,9 @@ def js_re(source: str, flags: str = '') -> regex.Pattern[str]:
 
 def matches(pattern: regex.Pattern[str], text: str) -> list[str]:
     """``text.match(/.../g) ?? []``: every whole match."""
+    if pattern.groups == 0:
+        # Without capture groups findall returns the same whole matches, in C.
+        return pattern.findall(text)
     return [found.group(0) for found in pattern.finditer(text)]
 
 
