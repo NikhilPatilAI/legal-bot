@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-12-14T06:08:27.757Z",
+  "evidenceClass": "local comparison of pypdf page text with page text recorded from pdf.js",
+  "codeRevision": "9c034ca3a7d3fbf6701eb45986c281f72d555386",
+  "workingTreeDirty": false,
+  "config": {
+    "pypdfVersion": "7.3.0",
+    "minBaselineShiftPt": 1,
+    "maxBaselineShiftRatio": 0.8,
+    "gluedTokenPattern": "[A-Za-z\\]\\)][0-9]+[A-Za-z]|[a-z\\]][0-9]{2,}\\b",
+    "similarity": "difflib.SequenceMatcher ratio over whitespace-split words, autojunk off",
+    "textNormalisation": "normalize_extracted_text on both pypdf variants; pdf.js text as recorded"
+  },
+  "reference": {
+    "path": "tests/golden/sample-pdfjs-extraction.json.gz",
+    "sha256": "1111def08dda20fb9281f4627d43d9f63b9bf40531d1abcccbd7d447347f6f55"
+  },
+  "documents": [
+    {
+      "file": "llp-act-2008.pdf",
+      "sha256": "343686ae15225fa3c565700e323b8d77a12d250647bb76fb36786b3609a6fc96",
+      "pages": 43
+    },
+    {
+      "file": "trade-marks-act-1999.pdf",
+      "sha256": "07aa58f3262a4d764c087577b2d49c7de0f4f49a392818aa9bc38c0dba620f1f",
+      "pages": 51
+    },
+    {
+      "file": "fema-1999.pdf",
+      "sha256": "1e4b9ea188c27c795a448a2e80a471ca0d18843f82ab0e6782a3d40a818aafa3",
+      "pages": 24
+    },
+    {
+      "file": "cgst-act-2017-amended-2022-01-01.pdf",
+      "sha256": "04f1a718758ad47178cc62f5ec3507284e0f285f9ad18dd4f56537d78fde73c3",
+      "pages": 235
+    }
+  ],
+  "pageCount": 353,
+  "pypdfPlain": {
+    "gluedTokens": 140,
+    "pagesIdenticalToPdfjs": 2,
+    "wordSimilarityMedian": 0.997,
+    "wordSimilarityMean": 0.9894,
+    "wordSimilarityMin": 0.85
+  },
+  "pypdfBaselineSpaced": {
+    "gluedTokens": 5,
+    "pagesIdenticalToPdfjs": 2,
+    "wordSimilarityMedian": 1,
+    "wordSimilarityMean": 0.9953,
+    "wordSimilarityMin": 0.85
+  },
+  "pdfjsGluedTokens": 5,
+  "pagesComparedWithPlain": {
+    "closer": 146,
+    "same": 207,
+    "further": 0
+  }
+}
